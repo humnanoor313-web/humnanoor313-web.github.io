@@ -213,3 +213,10 @@ p{margin-bottom:1rem}
   .stats-row{grid-template-columns:1fr}
   .role{grid-template-columns:1fr;gap:.7rem}
 }
+
+/* FAQ */
+.faq-list{display:grid;gap:1rem;max-width:820px}
+.faq-item{background:#fff;border:1px solid var(--slate-200);border-radius:14px;padding:1.2rem 1.4rem;box-shadow:0 4px 16px rgba(15,23,42,.05)}
+.faq-item summary{cursor:pointer;font-weight:800;color:var(--slate-900);list-style-position:outside}
+.faq-item summary:hover{color:var(--emerald-800)}
+.faq-item p{margin:.8rem 0 0;color:var(--slate-500)}

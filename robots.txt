@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://humnanoor313-web.github.io/sitemap.xml

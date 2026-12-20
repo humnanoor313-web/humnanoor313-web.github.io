@@ -10,5 +10,7 @@ Live at: https://humnanoor313-web.github.io/
 - `styles.css` — all styling (responsive, emerald/slate palette)
 - `script.js` — mobile navigation and scroll animations
 - `Humna_Noor_Baloch_Resume.pdf` — downloadable resume
+- `og-image.png` — social sharing preview image
+- `robots.txt` / `sitemap.xml` — search engine indexing
 
 No external dependencies. Served by GitHub Pages from the `main` branch.
