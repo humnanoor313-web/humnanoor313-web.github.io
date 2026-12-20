@@ -243,3 +243,6 @@ p{margin-bottom:1rem}
 .lightbox img{width:100%;height:auto;display:block;border-radius:10px}
 .lightbox-caption{margin:.8rem 0 0;text-align:center;font-weight:700;color:var(--slate-700,#334155)}
 .lightbox-close{position:absolute;top:.4rem;right:.7rem;border:0;background:rgba(15,23,42,.75);color:#fff;width:2.2rem;height:2.2rem;border-radius:50%;font-size:1.4rem;line-height:1;cursor:pointer}
+.case-head{margin:3rem 0 .4rem;font-size:1.5rem}
+.case-lede{margin:0 0 1.4rem;color:var(--slate-600,#475569)}
+.case-link{font-weight:700;color:var(--emerald-700,#047857)}
