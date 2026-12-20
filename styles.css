@@ -195,3 +195,21 @@ p{margin-bottom:1rem}
   .float-chip{display:none}
   .sheet-card{transform:none}
 }
+
+/* Stats, experience, certifications */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1.4rem}
+.stat{background:#fff;border:1px solid var(--slate-200);border-radius:14px;padding:1.1rem;box-shadow:0 4px 16px rgba(15,23,42,.05)}
+.stat-value{display:block;font-size:1.7rem;font-weight:800;color:var(--emerald-800);line-height:1.1}
+.stat-label{font-size:.88rem;color:var(--slate-500)}
+.timeline{display:grid;gap:1.2rem;margin-bottom:2rem}
+.role{display:grid;grid-template-columns:190px 1fr;gap:1.6rem;background:#fff;border:1px solid var(--slate-200);border-radius:var(--radius);padding:1.6rem;box-shadow:0 4px 16px rgba(15,23,42,.05)}
+.role-date{display:inline-block;background:var(--emerald-50);color:var(--emerald-800);font-weight:800;font-size:.82rem;padding:.35rem .8rem;border-radius:999px;white-space:nowrap}
+.role p{margin:0;color:var(--slate-500)}
+.cert-box{background:#fff;border:1px solid var(--slate-200);border-radius:var(--radius);padding:1.6rem;box-shadow:0 4px 16px rgba(15,23,42,.05)}
+.cert-tags{margin-top:.4rem}
+.cert-tags li{font-size:.82rem;padding:.4rem .85rem}
+.cert-note{margin:1.1rem 0 0;color:var(--slate-500);font-size:.92rem}
+@media (max-width:680px){
+  .stats-row{grid-template-columns:1fr}
+  .role{grid-template-columns:1fr;gap:.7rem}
+}
