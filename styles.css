@@ -226,7 +226,7 @@ p{margin-bottom:1rem}
 .template-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem}
 .template-card{background:#fff;border:1px solid var(--slate-200);border-radius:16px;overflow:hidden;box-shadow:0 6px 20px rgba(15,23,42,.06);transition:transform .25s ease,box-shadow .25s ease}
 .template-card:hover{transform:translateY(-4px);box-shadow:0 14px 32px rgba(15,23,42,.12)}
-.template-card img{width:100%;height:auto;display:block;aspect-ratio:3/4;object-fit:cover}
+.template-card img{width:100%;height:auto;display:block;aspect-ratio:5/4;object-fit:cover}
 .template-body{padding:1.2rem 1.3rem 1.4rem}
 .template-cat{margin:0 0 .4rem;font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--emerald-700,#047857)}
 .template-body h3{margin:0 0 .5rem;font-size:1.12rem;color:var(--slate-900)}
