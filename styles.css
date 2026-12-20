@@ -220,3 +220,17 @@ p{margin-bottom:1rem}
 .faq-item summary{cursor:pointer;font-weight:800;color:var(--slate-900);list-style-position:outside}
 .faq-item summary:hover{color:var(--emerald-800)}
 .faq-item p{margin:.8rem 0 0;color:var(--slate-500)}
+
+/* Template library */
+.section-lede{max-width:760px;color:var(--slate-500);font-size:1.05rem}
+.template-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem}
+.template-card{background:#fff;border:1px solid var(--slate-200);border-radius:16px;overflow:hidden;box-shadow:0 6px 20px rgba(15,23,42,.06);transition:transform .25s ease,box-shadow .25s ease}
+.template-card:hover{transform:translateY(-4px);box-shadow:0 14px 32px rgba(15,23,42,.12)}
+.template-card img{width:100%;height:auto;display:block;aspect-ratio:1/1;object-fit:cover}
+.template-body{padding:1.2rem 1.3rem 1.4rem}
+.template-cat{margin:0 0 .4rem;font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--emerald-700,#047857)}
+.template-body h3{margin:0 0 .5rem;font-size:1.12rem;color:var(--slate-900)}
+.template-body p{margin:0;color:var(--slate-500)}
+.template-meta{margin-top:.9rem!important;font-size:.85rem;font-weight:700;color:var(--slate-700,#334155)}
+@media (max-width:960px){.template-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:600px){.template-grid{grid-template-columns:1fr}}
