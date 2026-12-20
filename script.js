@@ -36,3 +36,26 @@
   var year = document.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();
 })();
+
+// Template image lightbox (preview only, no download)
+(function () {
+  var dialog = document.getElementById('lightbox');
+  if (!dialog || typeof dialog.showModal !== 'function') return;
+  var img = document.getElementById('lightbox-img');
+  var caption = document.getElementById('lightbox-caption');
+  document.querySelectorAll('.template-img-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var thumb = btn.querySelector('img');
+      if (!thumb) return;
+      img.src = thumb.src;
+      img.alt = thumb.alt;
+      caption.textContent = thumb.alt.replace(' spreadsheet template for Excel and Google Sheets', '');
+      dialog.showModal();
+    });
+  });
+  dialog.querySelector('.lightbox-close').addEventListener('click', function () { dialog.close(); });
+  dialog.addEventListener('click', function (event) {
+    var rect = dialog.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+  });
+})();

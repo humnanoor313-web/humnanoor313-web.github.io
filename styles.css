@@ -234,3 +234,12 @@ p{margin-bottom:1rem}
 .template-meta{margin-top:.9rem!important;font-size:.85rem;font-weight:700;color:var(--slate-700,#334155)}
 @media (max-width:960px){.template-grid{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:600px){.template-grid{grid-template-columns:1fr}}
+
+/* Client work lightbox */
+.template-img-btn{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.template-img-btn:focus-visible{outline:3px solid var(--emerald-600,#059669);outline-offset:-3px}
+.lightbox{border:0;border-radius:16px;padding:1rem;max-width:min(1100px,94vw);background:#fff;box-shadow:0 24px 60px rgba(15,23,42,.35)}
+.lightbox::backdrop{background:rgba(15,23,42,.72)}
+.lightbox img{width:100%;height:auto;display:block;border-radius:10px}
+.lightbox-caption{margin:.8rem 0 0;text-align:center;font-weight:700;color:var(--slate-700,#334155)}
+.lightbox-close{position:absolute;top:.4rem;right:.7rem;border:0;background:rgba(15,23,42,.75);color:#fff;width:2.2rem;height:2.2rem;border-radius:50%;font-size:1.4rem;line-height:1;cursor:pointer}
