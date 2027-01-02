@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Power BI Dashboard Development Guide for Beginners</title>
+  <meta name="description" content="A practical Power BI dashboard guide: data modelling, Power Query cleaning, DAX measures, slicers and layout principles that make reports useful.">
+  <meta name="author" content="Humna Noor Baloch">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="theme-color" content="#065f46">
+  <link rel="canonical" href="https://humnanoor313-web.github.io/blog/power-bi-dashboard-development-guide/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23065f46'/%3E%3Cpath d='M18 14h10v36H18zM36 14h10v36H36zM18 27h28v10H18z' fill='%23ffffff'/%3E%3C/svg%3E">
+  <meta property="og:title" content="Power BI Dashboard Development Guide for Beginners">
+  <meta property="og:description" content="A practical Power BI dashboard guide: data modelling, Power Query cleaning, DAX measures, slicers and layout principles that make reports useful.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://humnanoor313-web.github.io/blog/power-bi-dashboard-development-guide/">
+  <meta property="og:site_name" content="Humna Noor Baloch Portfolio">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://humnanoor313-web.github.io/images/projects/medicore-healthcare-dashboard.jpg">
+  <meta property="og:image:alt" content="Humna Noor Baloch — Excel, Google Sheets and Power BI Dashboard Specialist">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Power BI Dashboard Development Guide for Beginners">
+  <meta name="twitter:description" content="A practical Power BI dashboard guide: data modelling, Power Query cleaning, DAX measures, slicers and layout principles that make reports useful.">
+  <meta name="twitter:image" content="https://humnanoor313-web.github.io/images/projects/medicore-healthcare-dashboard.jpg">
+  <meta name="twitter:image:alt" content="Humna Noor Baloch — Excel, Google Sheets and Power BI Dashboard Specialist">
+  <script>(function(){try{var t=localStorage.getItem('theme');if(t){document.documentElement.setAttribute('data-theme',t);}else if(window.matchMedia('(prefers-color-scheme: dark)').matches){document.documentElement.setAttribute('data-theme','dark');}}catch(e){}})();</script>
+  <link rel="stylesheet" href="../../styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "Power BI Dashboard Development Guide",
+      "description": "A practical Power BI dashboard guide: data modelling, Power Query cleaning, DAX measures, slicers and layout principles that make reports useful.",
+      "url": "https://humnanoor313-web.github.io/blog/power-bi-dashboard-development-guide/",
+      "image": "https://humnanoor313-web.github.io/images/projects/medicore-healthcare-dashboard.jpg",
+      "author": {
+        "@id": "https://humnanoor313-web.github.io/#person"
+      },
+      "publisher": {
+        "@id": "https://humnanoor313-web.github.io/#person"
+      },
+      "datePublished": "2027-01-02",
+      "dateModified": "2027-01-02",
+      "mainEntityOfPage": "https://humnanoor313-web.github.io/blog/power-bi-dashboard-development-guide/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://humnanoor313-web.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://humnanoor313-web.github.io/blog/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Power BI Dashboard Development Guide",
+          "item": "https://humnanoor313-web.github.io/blog/power-bi-dashboard-development-guide/"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="container nav-wrap">
+    <a class="brand" href="../../" aria-label="Humna Noor Baloch — home">
+      <span class="brand-mark" aria-hidden="true">H</span>
+      <span>Humna Noor Baloch<small>Remote Data Analyst · Excel · Sheets · Power BI · KNIME</small></span>
+    </a>
+    <div class="nav-actions">
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+        <a href="../../about/">About</a>
+        <a href="../../index.html#services">Services</a>
+        <a href="../../portfolio/">Portfolio</a>
+        <a href="../../spreadsheet-template-catalog.html">Templates</a>
+        <a href="../../blog/">Blog</a>
+        <a class="nav-cta" href="../../contact/" data-event="hire_me_click" data-event-label="nav">Hire Me</a>
+      </nav>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">☾</button>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open navigation"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<nav class="breadcrumb container" aria-label="Breadcrumb"><ol><li><a href="../../">Home</a></li><li><a href="../">Blog</a></li><li><span aria-current="page">Power BI Dashboard Development Guide</span></li></ol></nav>
+<article class="article">
+  <div class="container narrow">
+    <span class="eyebrow">Power BI</span>
+    <h1>Power BI Dashboard Development Guide</h1>
+    <p class="article-meta">By <a href="../../about/">Humna Noor Baloch</a>, Remote Data Analyst · 2 January 2027</p>
+    <img src="../../images/projects/medicore-healthcare-dashboard.jpg" alt="Power BI Dashboard Development Guide — example from Humna Noor Baloch's portfolio work" width="1000" height="700" style="border-radius:16px;margin-bottom:1.8rem">
+<p class="lede">A good Power BI dashboard does not start with charts. It starts with clear questions, clean data, and a model that makes the right calculations easy. This guide walks through the practical build order I use for <a href="../../services/power-bi-dashboard-development/">Power BI dashboard development</a>: define the decisions, clean the source data, model it properly, write DAX measures, then design and publish a report people can actually use.</p>
+
+<h2>1. Start with the decisions, not the visuals</h2>
+<p>Before opening Power BI Desktop, write down who will use the dashboard and what they need to decide. A clinic manager may need to see appointment volume, cancellation rate, revenue, and average wait time. A sales lead may need revenue by region, product, and month, with a short list of accounts that need attention.</p>
+<p>Turn those needs into a small set of questions, then agree on definitions. What counts as a cancelled appointment? Is revenue based on invoice date or payment date? Writing definitions down early prevents two people reading the same number differently later.</p>
+<ul>
+  <li>List the main audience and the three to five questions the first page must answer.</li>
+  <li>Define each headline measure in plain language before writing any DAX.</li>
+  <li>Decide the filters users truly need, such as date, department, region, or category.</li>
+  <li>Sketch the page on paper: headline cards at the top, trends in the middle, detail at the bottom.</li>
+</ul>
+
+<h2>2. Clean the data in Power Query</h2>
+<p>Power Query is where messy source files become reliable tables. Use it to set correct data types, remove blank rows, trim extra spaces in text, standardise category spellings, split combined columns, and unpivot wide monthly columns into tidy rows. Every step is recorded, so when new data arrives you refresh instead of repeating manual cleanup.</p>
+<p>Keep the cleaning rules visible and sensible. If a status column contains &ldquo;Completed&rdquo;, &ldquo;complete&rdquo;, and &ldquo;DONE&rdquo;, map them to one value in Power Query rather than fixing them inside every DAX formula. If dates arrive as text, convert them to real dates here. Also remove columns you do not need: fewer, well-named columns make the model smaller, faster, and easier to understand.</p>
+
+<h2>3. Build a simple star schema</h2>
+<p>Most business dashboards work best with a star schema: one or more fact tables holding measurable events, surrounded by dimension tables that describe them.</p>
+<ul>
+  <li><strong>Fact table:</strong> one row per event, such as an appointment, invoice, order, or payment, with numeric values and key columns.</li>
+  <li><strong>Dimension tables:</strong> one row per doctor, customer, product, department, or date, with the descriptive fields used for filtering and grouping.</li>
+  <li><strong>Date table:</strong> a dedicated calendar table covering every date in your data, marked as the date table, so time calculations behave correctly.</li>
+</ul>
+<p>Connect each dimension to the fact table with a one-to-many relationship, filtering from dimension to fact. Avoid one wide table just because it feels familiar from Excel: it repeats text on every row and often produces wrong totals. A small, tidy model makes DAX simple.</p>
+
+<h2>4. Write DAX measures, not calculated columns</h2>
+<p>This is the distinction that matters most. A <strong>calculated column</strong> is computed row by row when the data refreshes and is stored in the model. A <strong>measure</strong> is computed at query time, in the filter context created by the page, slicers, and visual. Totals, rates, averages, and percentages almost always belong in measures, because they must respond when a user filters by month or department.</p>
+<p>Use calculated columns sparingly, mainly for fixed row-level labels you need to slice by, such as an age group band. For headline numbers, write measures like these:</p>
+<pre><code>Total Appointments = COUNTROWS ( Appointments )
+
+Cancelled Appointments =
+CALCULATE (
+    [Total Appointments],
+    Appointments[Status] = "Cancelled"
+)
+
+Cancellation Rate =
+DIVIDE ( [Cancelled Appointments], [Total Appointments] )
+
+Total Revenue = SUM ( Appointments[Revenue] )
+
+Average Wait Minutes = AVERAGE ( Appointments[WaitMinutes] )</code></pre>
+<p>Notice the pattern: build small base measures first, then reuse them. <code>DIVIDE</code> handles division by zero safely, and <code>CALCULATE</code> changes the filter context in a controlled way. Format the cancellation rate as a percentage in the measure formatting settings, not by multiplying by 100 in the formula, so the value stays correct in every visual.</p>
+
+<h2>5. Choose visuals and slicers that answer the question</h2>
+<p>Match the visual to the comparison. Use cards for headline numbers, line charts for trends over time, bar charts for ranking categories, and a table or matrix when users need exact values. Avoid pie charts with many slices; a sorted bar chart is easier to read and compare.</p>
+<p>Slicers should mirror how users think. In my <a href="../../power-bi-healthcare-dashboard.html">MediCore healthcare Power BI dashboard</a>, the report runs across two pages with DAX measures for cancellation rate, revenue, and wait time, and slicers by doctor, specialty, date, and age group, so a manager can move from the overall picture to one doctor in a couple of clicks.</p>
+<p>Keep slicers consistent across pages, set sensible defaults such as the current year, and check that every visual responds as expected when filters change.</p>
+
+<h2>6. Design a layout people can scan</h2>
+<p>Put the most important numbers at the top left, where eyes land first. Group related visuals, align them on a grid, and leave white space. Use one accent colour for emphasis and muted greys elsewhere; if every bar is a different colour, nothing stands out.</p>
+<ul>
+  <li>Give every visual a title that states what it shows, including the measure and period.</li>
+  <li>Use consistent number formats: currency with no unnecessary decimals, percentages to one decimal place.</li>
+  <li>Add data labels only where they help; crowded labels slow reading down.</li>
+  <li>Keep each page focused on one theme instead of cramming every chart onto a single page.</li>
+</ul>
+
+<h2>7. Publish, schedule refresh, and check the numbers</h2>
+<p>Publish the report to the Power BI service, confirm the dataset credentials, and schedule refresh to suit the source data. If the source is a file, store it where the gateway or cloud connection can reach it reliably.</p>
+<p>Finally, reconcile before sharing. Filter to one month and compare headline totals against the source system. Test each slicer, check the report on a smaller screen, and add a short note explaining definitions and refresh timing. That turns a chart collection into a tool a team can trust.</p>
+
+<p>If you have data sitting in Excel, Google Sheets, or a business system and want it turned into a clear, refreshable dashboard, <a href="../../#contact">get in touch</a> with a short description of your data and the questions you need answered. I work with clients worldwide.</p>
+
+    <div class="callout">
+      <h2>Want this built for your business?</h2>
+      <p>I build Excel and Google Sheets dashboards, Power BI reports and KNIME automation for clients in the US, UK and worldwide.</p>
+      <div class="btn-row"><a class="btn btn-primary" href="../../contact/" data-event="blog_cta_click" data-event-label="power-bi-dashboard-development-guide">Start a project</a>
+      <a class="btn btn-ghost" href="../../portfolio/">See my work</a></div>
+    </div>
+    <h2>More guides</h2>
+    <ul class="check-list"><li><a href="../how-to-create-an-automated-excel-dashboard/">How to Create an Automated Excel Dashboard</a></li><li><a href="../excel-vs-google-sheets-for-business-reporting/">Excel vs Google Sheets for Business Reporting</a></li><li><a href="../how-to-automate-business-reports/">How to Automate Business Reports</a></li></ul>
+  </div>
+</article>
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <h3>Humna Noor Baloch</h3>
+        <p>Remote Data Analyst and Excel &amp; Google Sheets Dashboard Developer working with clients in the US, UK and worldwide. Power BI dashboards, KNIME workflow automation, data cleaning and custom spreadsheet systems.</p>
+        <p><a href="mailto:humnanoor1801069@gmail.com" data-event="email_click" data-event-label="footer">humnanoor1801069@gmail.com</a></p>
+      </div>
+      <nav aria-label="Services">
+        <h3>Services</h3>
+        <ul>
+          <li><a href="../../services/excel-dashboard-development/">Excel Dashboard Development</a></li>
+          <li><a href="../../services/google-sheets-automation/">Google Sheets Automation</a></li>
+          <li><a href="../../services/power-bi-dashboard-development/">Power BI Dashboard Development</a></li>
+          <li><a href="../../services/knime-workflow-automation/">KNIME Workflow Automation</a></li>
+          <li><a href="../../services/excel-data-cleaning-and-reporting/">Excel Data Cleaning &amp; Reporting</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Explore">
+        <h3>Explore</h3>
+        <ul>
+          <li><a href="../../spreadsheet-template-catalog.html">204 Spreadsheet Templates Catalog</a></li>
+          <li><a href="../../blog/">Data Analytics Blog</a></li>
+          <li><a href="../../hire-google-sheets-template-designer.html">Hire a Template Designer</a></li>
+          <li><a href="../../free-budget-planner-google-sheets-template.html">Free Budget Planner Template</a></li>
+          <li><a href="../../etsy-seller-bookkeeping-spreadsheet.html">Etsy Seller Bookkeeping</a></li>
+          <li><a href="../../contact/">Contact</a>
+          <li><a href="../../about/">About Humna</a></li>
+          <li><a href="../../portfolio/">Portfolio &amp; Case Studies</a></li></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="footer-base">
+      <span>© <span id="year">2027</span> Humna Noor Baloch — Excel &amp; Google Sheets Specialist</span>
+      <span>Data Analytics &amp; Dashboard Designer · BS Economics &amp; Mathematics, IBA · B.Ed.</span>
+    </div>
+  </div>
+</footer>
+<button id="back-to-top" type="button" aria-label="Back to top">↑</button>
+<dialog id="lightbox" aria-label="Image preview">
+  <button id="lightbox-close" type="button" aria-label="Close image preview">×</button>
+  <figure><img id="lightbox-img" alt="" width="1000" height="800"><figcaption id="lightbox-caption"></figcaption></figure>
+</dialog>
+<script src="../../script.js" defer></script>
+</body>
+</html>
