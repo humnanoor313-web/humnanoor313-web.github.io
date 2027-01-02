@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SheetPilot – Free Excel &amp; Google Sheets Data Cleaner, Formula Converter &amp; Budget Visualizer</title>
+  <meta name="description" content="Free spreadsheet tools to clean CSV and Excel data, convert Excel formulas to Google Sheets (and back), and visualize debt payoff and budgets — private, in your browser, no signup." />
+  <meta name="keywords" content="free spreadsheet data cleaner online, clean CSV data online free, remove duplicates from Excel online, Excel to Google Sheets formula converter, Google Sheets to Excel formula converter, convert Excel formulas online, free debt payoff calculator, budget tracker visualizer, spreadsheet tools free no signup" />
+  <meta name="robots" content="index, follow" />
+  <meta name="author" content="Humna Noor" />
+  <!-- Canonical: if deploying on Netlify instead of GitHub Pages, swap this URL (and og:url below) for your Netlify URL, e.g. https://your-site.netlify.app/ -->
+  <link rel="canonical" href="https://humnanoor313-web.github.io/sheetpilot/" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="SheetPilot – Free Excel &amp; Google Sheets Data Cleaner, Formula Converter &amp; Budget Visualizer" />
+  <meta property="og:description" content="Free spreadsheet tools to clean CSV and Excel data, convert Excel formulas to Google Sheets (and back), and visualize debt payoff and budgets — private, in your browser, no signup." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://humnanoor313-web.github.io/sheetpilot/" />
+  <meta property="og:site_name" content="SheetPilot" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SheetPilot – Free Excel &amp; Google Sheets Data Cleaner, Formula Converter &amp; Budget Visualizer" />
+  <meta name="twitter:description" content="Free spreadsheet tools to clean CSV and Excel data, convert Excel formulas to Google Sheets (and back), and visualize debt payoff and budgets — private, in your browser, no signup." />
+
+  <!-- Structured data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "SheetPilot",
+    "url": "https://humnanoor313-web.github.io/sheetpilot/",
+    "description": "Free spreadsheet tools to clean CSV and Excel data, convert Excel formulas to Google Sheets (and back), and visualize debt payoff and budgets — private, in your browser, no signup.",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Any (web browser)",
+    "browserRequirements": "Requires JavaScript",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "featureList": [
+      "CSV and spreadsheet data cleaner",
+      "Excel to Google Sheets formula converter",
+      "Google Sheets to Excel formula converter",
+      "Debt payoff and budget visualizer"
+    ],
+    "creator": {
+      "@type": "Person",
+      "name": "Humna Noor",
+      "url": "https://humnanoor313-web.github.io/"
+    }
+  }
+  </script>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
+          },
+          colors: {
+            brand: {
+              50: '#EEF2FF',
+              100: '#E0E7FF',
+              500: '#6366F1',
+              600: '#4F46E5',
+              700: '#4338CA'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+    }
+    .subtle-grid {
+      background-image: radial-gradient(#CBD5E1 0.8px, transparent 0.8px);
+      background-size: 24px 24px;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #F1F5F9;
+      border-radius: 999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    .toast-enter {
+      animation: toastIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Navigation Bar -->
+  <header class="sticky top-0 z-40 w-full bg-white/85 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Logo -->
+        <a href="#" class="flex items-center gap-2.5 group">
+          <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm shadow-brand-600/30 group-hover:bg-brand-700 transition">
+            <i data-lucide="table-2" class="w-5 h-5"></i>
+          </div>
+          <span class="font-bold text-lg tracking-tight text-slate-900">Sheet<span class="text-brand-600">Pilot</span></span>
+        </a>
+
+        <!-- Desktop Links -->
+        <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+          <a href="#studio" class="hover:text-slate-900 transition">Tools</a>
+          <a href="#features" class="hover:text-slate-900 transition">Features</a>
+          <a href="#pricing" class="hover:text-slate-900 transition">Pricing</a>
+          <a href="#faq" class="hover:text-slate-900 transition">FAQ</a>
+        </nav>
+
+        <!-- Desktop CTA -->
+        <div class="hidden md:flex items-center gap-3">
+          <a href="#pricing" class="text-sm font-medium text-slate-600 hover:text-slate-900 px-3 py-2 transition">Log in</a>
+          <a href="#studio" class="inline-flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm shadow-brand-600/20 transition">
+            <span>Try Free Tool</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn" type="button" aria-label="Toggle menu" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 pt-3 pb-5 space-y-2 shadow-lg">
+      <a href="#studio" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Tools Studio</a>
+      <a href="#features" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Features</a>
+      <a href="#pricing" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Pricing</a>
+      <a href="#faq" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">FAQ</a>
+      <div class="pt-2 border-t border-slate-100">
+        <a href="#studio" class="w-full inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition">
+          Launch Free Tool
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden border-b border-slate-200 bg-white">
+      <div class="absolute inset-0 subtle-grid opacity-50 pointer-events-none"></div>
+      <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[700px] h-[360px] bg-gradient-to-tr from-indigo-100 via-violet-50 to-emerald-50 rounded-full blur-3xl opacity-70 pointer-events-none"></div>
+
+      <div class="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-16 sm:pt-20 sm:pb-24 text-center">
+        <!-- Badge -->
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-semibold mb-6">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          100% Free & Client-Side — Your Data Never Leaves Your Browser
+        </div>
+
+        <!-- SEO H1 -->
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.1]">
+          Clean Data &amp; Convert Formulas in Seconds — <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-indigo-400">Free in Your Browser</span>
+        </h1>
+
+        <p class="mt-5 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
+          Fix messy CSV exports, translate formulas between Excel and Google Sheets with Excel 2016 compatibility warnings, and visualize debt payoff timelines. Zero sign-up required.
+        </p>
+
+        <!-- CTAs -->
+        <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+          <a href="#studio" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold px-6 py-3.5 rounded-xl shadow-md shadow-brand-600/20 transition">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            Launch Free Studio
+          </a>
+          <a href="#pricing" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-slate-700 font-semibold px-6 py-3.5 rounded-xl border border-slate-200 shadow-sm transition">
+            See Pricing
+          </a>
+        </div>
+
+        <!-- Trust Bar -->
+        <div class="mt-10 pt-8 border-t border-slate-200/70 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs sm:text-sm font-medium text-slate-600">
+          <div class="flex items-center gap-2">
+            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+            <span>100% Private Local Processing</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-brand-600"></i>
+            <span>Excel &amp; Google Sheets Ready</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <i data-lucide="zap" class="w-4 h-4 text-amber-500"></i>
+            <span>Zero Sign-Up Required</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Working Micro-SaaS Studio -->
+    <section id="studio" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+      <div class="text-center max-w-2xl mx-auto mb-8">
+        <span class="text-xs font-bold uppercase tracking-wider text-brand-600">Interactive Studio</span>
+        <h2 class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Three Everyday Spreadsheet Utilities</h2>
+        <p class="mt-2 text-sm sm:text-base text-slate-600">Pick a tool below to process data instantly right in your browser.</p>
+      </div>
+
+      <!-- Studio Card -->
+      <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+        <!-- Tab Bar -->
+        <div class="border-b border-slate-200 bg-slate-50/70 px-3 sm:px-5 pt-3 flex flex-wrap gap-2" role="tablist" aria-label="SheetPilot Tools">
+          <button type="button" data-tab="cleaner" class="studio-tab inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-xl border border-b-0 border-slate-200 bg-white text-brand-600 -mb-px transition">
+            <i data-lucide="wand-2" class="w-4 h-4"></i>
+            <span>Data Cleaner</span>
+          </button>
+          <button type="button" data-tab="converter" class="studio-tab inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-xl border border-b-0 border-transparent text-slate-600 hover:text-slate-900 transition">
+            <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+            <span>Excel ↔ Sheets Formula</span>
+          </button>
+          <button type="button" data-tab="debt" class="studio-tab inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-xl border border-b-0 border-transparent text-slate-600 hover:text-slate-900 transition">
+            <i data-lucide="trending-down" class="w-4 h-4"></i>
+            <span>Debt &amp; Budget Calculator</span>
+          </button>
+        </div>
+
+        <!-- TAB 1: DATA CLEANER -->
+        <div id="panel-cleaner" class="studio-panel p-4 sm:p-6 lg:p-8">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Instant CSV &amp; List Data Cleaner</h3>
+              <p class="text-sm text-slate-500">Paste messy CSV, tab-separated rows, or text lines. Cleaning happens automatically.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="load-sample-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200/70 transition">
+                <i data-lucide="database" class="w-3.5 h-3.5"></i>
+                Load Sample Messy Data
+              </button>
+              <button id="clear-data-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 transition">
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <!-- Cleaning Rule Toggles -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-6">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">Cleaning Rules</div>
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-slate-700">
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input id="rule-trim" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
+                <span>Trim extra spaces</span>
+              </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input id="rule-dedupe" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
+                <span>Remove duplicate rows</span>
+              </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input id="rule-blanks" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
+                <span>Remove blank lines</span>
+              </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input id="rule-symbols" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
+                <span>Strip special symbols</span>
+              </label>
+              <div class="inline-flex items-center gap-2">
+                <span class="text-slate-500 text-xs font-medium">Case:</span>
+                <select id="rule-case" class="text-xs font-medium bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                  <option value="none">Keep Original</option>
+                  <option value="title">Title Case</option>
+                  <option value="upper">UPPERCASE</option>
+                  <option value="lower">lowercase</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stats Bar -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+            <div class="bg-white border border-slate-200 rounded-xl p-3">
+              <div class="text-xs text-slate-500 font-medium">Original Rows</div>
+              <div id="stat-before" class="text-xl font-bold text-slate-900 mt-0.5">0</div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl p-3">
+              <div class="text-xs text-slate-500 font-medium">Cleaned Rows</div>
+              <div id="stat-after" class="text-xl font-bold text-emerald-600 mt-0.5">0</div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl p-3">
+              <div class="text-xs text-slate-500 font-medium">Rows Removed</div>
+              <div id="stat-removed" class="text-xl font-bold text-amber-600 mt-0.5">0</div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl p-3">
+              <div class="text-xs text-slate-500 font-medium">Detected Delimiter</div>
+              <div id="stat-delimiter" class="text-base font-bold text-brand-600 mt-1">CSV (,)</div>
+            </div>
+          </div>
+
+          <!-- Input / Output Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Input -->
+            <div class="flex flex-col">
+              <label for="cleaner-input" class="text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Messy Input Data</label>
+              <textarea id="cleaner-input" rows="8" placeholder="Paste messy CSV, tab-separated data, or a list of emails/names here..." class="w-full flex-1 font-mono text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition custom-scrollbar"></textarea>
+            </div>
+
+            <!-- Output Preview -->
+            <div class="flex flex-col">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Cleaned Preview Table</span>
+                <div class="flex items-center gap-2">
+                  <button id="copy-cleaned-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                    Copy Cleaned Data
+                  </button>
+                  <button id="download-csv-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    Download CSV
+                  </button>
+                </div>
+              </div>
+              <div class="border border-slate-200 rounded-xl bg-white overflow-auto max-h-[260px] min-h-[196px] custom-scrollbar">
+                <table id="cleaner-preview-table" class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <tbody id="cleaner-table-body" class="divide-y divide-slate-100 text-slate-700">
+                    <tr>
+                      <td class="p-6 text-center text-slate-400">Paste data on the left or click "Load Sample Messy Data" to preview.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: FORMULA CONVERTER -->
+        <div id="panel-converter" class="studio-panel hidden p-4 sm:p-6 lg:p-8">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Excel ↔ Google Sheets Formula Converter</h3>
+              <p class="text-sm text-slate-500">Translate modern formulas with Excel 2016 compatibility notes and syntax explanations.</p>
+            </div>
+            <!-- Direction Toggle -->
+            <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200 self-start">
+              <button id="dir-gs-to-xl" type="button" class="dir-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-brand-600 shadow-sm transition">Sheets → Excel</button>
+              <button id="dir-xl-to-gs" type="button" class="dir-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">Excel → Sheets</button>
+            </div>
+          </div>
+
+          <!-- Presets -->
+          <div class="mb-5">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Common Formula Presets</div>
+            <div class="flex flex-wrap gap-2" id="preset-buttons">
+              <button type="button" data-preset="XLOOKUP" class="preset-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">XLOOKUP</button>
+              <button type="button" data-preset="FILTER" class="preset-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">FILTER</button>
+              <button type="button" data-preset="QUERY" class="preset-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">QUERY</button>
+              <button type="button" data-preset="TEXTSPLIT" class="preset-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">TEXTSPLIT</button>
+              <button type="button" data-preset="UNIQUE" class="preset-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">UNIQUE</button>
+              <button type="button" data-preset="SUMIFS" class="preset-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">SUMIFS</button>
+              <button type="button" data-preset="IFERROR" class="preset-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">IFERROR</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Source Formula -->
+            <div>
+              <label id="source-formula-label" for="formula-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">Source Formula (Google Sheets)</label>
+              <textarea id="formula-input" rows="4" class="w-full font-mono text-sm bg-slate-50 border border-slate-200 rounded-xl p-4 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition"></textarea>
+              <button id="convert-formula-btn" type="button" class="mt-3 w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                Convert Formula
+              </button>
+            </div>
+
+            <!-- Converted Result -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span id="target-formula-label" class="text-xs font-semibold uppercase tracking-wider text-slate-600">Converted Formula (Excel 2016 Compatible)</span>
+                <button id="copy-formula-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  Copy Formula
+                </button>
+              </div>
+              <div id="formula-output" class="font-mono text-sm bg-slate-900 text-emerald-300 rounded-xl p-4 min-h-[108px] break-all border border-slate-800 flex items-center"></div>
+
+              <!-- Compatibility Note -->
+              <div id="formula-note-box" class="mt-3 p-3.5 rounded-xl bg-amber-50 border border-amber-200/80 text-xs text-amber-900 flex items-start gap-2.5">
+                <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                <p id="formula-note-text" class="leading-relaxed"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Syntax Explanation -->
+          <div class="mt-5 p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+              <i data-lucide="info" class="w-4 h-4 text-brand-600"></i>
+              Syntax Explanation
+            </div>
+            <p id="formula-explanation" class="text-sm text-slate-700 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- TAB 3: DEBT & BUDGET CALCULATOR -->
+        <div id="panel-debt" class="studio-panel hidden p-4 sm:p-6 lg:p-8">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Quick Debt &amp; Budget Payoff Visualizer</h3>
+              <p class="text-sm text-slate-500">Model your loan or credit card payoff schedule with live principal vs. interest charts.</p>
+            </div>
+            <!-- Currency Switcher -->
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold text-slate-500">Currency:</span>
+              <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200" id="currency-switcher">
+                <button type="button" data-currency="USD" data-symbol="$" class="curr-btn px-2.5 py-1 text-xs font-bold rounded-lg bg-white text-brand-600 shadow-sm transition">USD $</button>
+                <button type="button" data-currency="EUR" data-symbol="€" class="curr-btn px-2.5 py-1 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition">EUR €</button>
+                <button type="button" data-currency="GBP" data-symbol="£" class="curr-btn px-2.5 py-1 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition">GBP £</button>
+                <button type="button" data-currency="PKR" data-symbol="₨" class="curr-btn px-2.5 py-1 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition">PKR ₨</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Controls -->
+            <div class="lg:col-span-5 space-y-5 bg-slate-50 border border-slate-200 rounded-2xl p-5">
+              <div>
+                <div class="flex justify-between text-sm font-medium text-slate-700 mb-1.5">
+                  <label for="debt-balance">Current Balance</label>
+                  <span id="debt-balance-display" class="font-bold text-slate-900">$12,000</span>
+                </div>
+                <input id="debt-balance" type="number" min="100" step="100" value="12000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-sm font-medium text-slate-700 mb-1.5">
+                  <label for="debt-apr">Annual Interest Rate (APR %)</label>
+                  <span id="debt-apr-display" class="font-bold text-slate-900">18.5%</span>
+                </div>
+                <input id="debt-apr" type="number" min="0" max="60" step="0.1" value="18.5" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-sm font-medium text-slate-700 mb-1.5">
+                  <label for="debt-payment">Monthly Payment</label>
+                  <span id="debt-payment-display" class="font-bold text-brand-600">$450</span>
+                </div>
+                <input id="debt-payment" type="number" min="10" step="10" value="450" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+
+              <!-- Warning if payment too low -->
+              <div id="debt-warning" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
+                Monthly payment is too low to cover the monthly interest charge. Increase your payment to pay off this balance.
+              </div>
+
+              <!-- KPI Summary -->
+              <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-200">
+                <div class="bg-white rounded-xl p-3 border border-slate-200">
+                  <div class="text-xs text-slate-500 font-medium">Debt-Free In</div>
+                  <div id="kpi-months" class="text-lg font-extrabold text-brand-600 mt-0.5">35 mo</div>
+                </div>
+                <div class="bg-white rounded-xl p-3 border border-slate-200">
+                  <div class="text-xs text-slate-500 font-medium">Total Interest</div>
+                  <div id="kpi-interest" class="text-lg font-extrabold text-amber-600 mt-0.5">$3,520</div>
+                </div>
+                <div class="bg-white rounded-xl p-3 border border-slate-200 col-span-2 flex items-center justify-between">
+                  <span class="text-xs text-slate-500 font-medium">Total Paid (Principal + Interest)</span>
+                  <span id="kpi-total" class="text-base font-extrabold text-slate-900">$15,520</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Chart.js Canvas -->
+            <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-4">
+                <h4 class="text-sm font-bold text-slate-800">Payoff Projection Over Time</h4>
+                <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">Live Chart</span>
+              </div>
+              <div class="relative w-full h-[290px]">
+                <canvas id="debt-chart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Features Grid -->
+    <section id="features" class="border-t border-slate-200 bg-white py-16 sm:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-600">Built for Speed &amp; Trust</span>
+          <h2 class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Why Analysts &amp; Teams Bookmark SheetPilot</h2>
+          <p class="mt-3 text-slate-600">Fast, private, and designed around the exact spreadsheet headaches people search for every day.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Feature 1 -->
+          <div class="p-6 rounded-2xl border border-slate-200 bg-slate-50/40 hover:bg-white hover:shadow-md hover:border-slate-300 transition">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-4">
+              <i data-lucide="lock" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-bold text-slate-900 mb-2">Browser-Based Privacy</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">All parsing, cleaning, and calculations run locally in JavaScript. Zero files or customer records are uploaded to any server.</p>
+          </div>
+          <!-- Feature 2 -->
+          <div class="p-6 rounded-2xl border border-slate-200 bg-slate-50/40 hover:bg-white hover:shadow-md hover:border-slate-300 transition">
+            <div class="w-10 h-10 rounded-xl bg-indigo-100 text-brand-600 flex items-center justify-center mb-4">
+              <i data-lucide="file-down" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-bold text-slate-900 mb-2">Instant CSV Export</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">Download properly escaped, UTF-8 clean CSV files ready to re-import into Excel, Google Sheets, HubSpot, or Notion.</p>
+          </div>
+          <!-- Feature 3 -->
+          <div class="p-6 rounded-2xl border border-slate-200 bg-slate-50/40 hover:bg-white hover:shadow-md hover:border-slate-300 transition">
+            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center mb-4">
+              <i data-lucide="alert-circle" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-bold text-slate-900 mb-2">Excel 2016 Compatibility Warnings</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">Automatically flags newer dynamic array functions like XLOOKUP or FILTER and gives safe INDEX/MATCH fallbacks.</p>
+          </div>
+          <!-- Feature 4 -->
+          <div class="p-6 rounded-2xl border border-slate-200 bg-slate-50/40 hover:bg-white hover:shadow-md hover:border-slate-300 transition">
+            <div class="w-10 h-10 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center mb-4">
+              <i data-lucide="globe" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-bold text-slate-900 mb-2">One-Click Currency Switching</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">Instantly toggle budgets and debt payoff charts between USD ($), EUR (€), GBP (£), and PKR (₨) without re-entering numbers.</p>
+          </div>
+          <!-- Feature 5 -->
+          <div class="p-6 rounded-2xl border border-slate-200 bg-slate-50/40 hover:bg-white hover:shadow-md hover:border-slate-300 transition">
+            <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center mb-4">
+              <i data-lucide="keyboard" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-bold text-slate-900 mb-2">Keyboard Shortcuts</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">Paste, toggle rules, and copy results in seconds with zero modal friction or slow server round-trips.</p>
+          </div>
+          <!-- Feature 6 -->
+          <div class="p-6 rounded-2xl border border-slate-200 bg-slate-50/40 hover:bg-white hover:shadow-md hover:border-slate-300 transition">
+            <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center mb-4">
+              <i data-lucide="share-2" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-bold text-slate-900 mb-2">Shareable Presets</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">Standardize data cleaning workflows and formula translations across finance, operations, and marketing teams.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="pricing" class="border-t border-slate-200 bg-slate-50 py-16 sm:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-600">Simple Pricing</span>
+          <h2 class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Start Free, Scale When You Need Bulk Power</h2>
+          <p class="mt-3 text-slate-600">Core cleaning and formula conversion stay free forever.</p>
+
+          <!-- Billing Toggle -->
+          <div class="mt-6 inline-flex items-center gap-3 bg-white border border-slate-200 rounded-full p-1.5 shadow-sm">
+            <button id="bill-monthly" type="button" class="bill-toggle px-4 py-1.5 text-sm font-semibold rounded-full bg-brand-600 text-white transition">Monthly</button>
+            <button id="bill-annual" type="button" class="bill-toggle px-4 py-1.5 text-sm font-semibold rounded-full text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+              Annual
+              <span class="text-[11px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">Save 20%</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 max-w-6xl mx-auto items-stretch">
+          <!-- Free Tier -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-7 flex flex-col">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-bold text-slate-900">Free</h3>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Forever Free</span>
+            </div>
+            <p class="mt-2 text-sm text-slate-500">Everything you need for quick daily spreadsheet cleanup.</p>
+            <div class="mt-5 flex items-baseline gap-1">
+              <span class="text-4xl font-extrabold text-slate-900">$0</span>
+              <span class="text-sm text-slate-500">/mo</span>
+            </div>
+            <ul class="mt-6 space-y-3 text-sm text-slate-600 flex-1">
+              <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i>Core Data Cleaner (paste &amp; export)</li>
+              <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i>Excel ↔ Google Sheets converter</li>
+              <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i>Debt &amp; Budget Visualizer</li>
+              <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i>100% private local processing</li>
+            </ul>
+            <a href="#studio" class="mt-7 w-full inline-flex items-center justify-center py-2.5 px-4 rounded-xl border border-slate-300 text-slate-800 font-semibold text-sm hover:bg-slate-50 transition">Launch Free Tool</a>
+          </div>
+
+          <!-- Pro Tier (Highlighted) -->
+          <div class="bg-white border-2 border-brand-600 rounded-2xl p-7 flex flex-col shadow-lg shadow-brand-600/10 relative">
+            <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-brand-600 text-white text-xs font-bold px-3 py-1 rounded-full">Most Popular</div>
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-bold text-slate-900">Pro</h3>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-brand-600">For Power Users</span>
+            </div>
+            <p class="mt-2 text-sm text-slate-500">Automate large files and save repeatable cleaning pipelines.</p>
+            <div class="mt-5 flex items-baseline gap-1">
+              <span id="price-pro" class="text-4xl font-extrabold text-slate-900">$12</span>
+              <span class="text-sm text-slate-500">/mo</span>
+            </div>
+            <ul class="mt-6 space-y-3 text-sm text-slate-600 flex-1">
+              <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i>Everything in Free</li>
+              <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i>Bulk CSV &amp; XLSX file processing</li>
+              <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i>Saved cleaning presets &amp; templates</li>
+              <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i>REST API access (10k req/mo)</li>
+            </ul>
+            <button type="button" onclick="showToast('Pro plan selected! Sign-up opens soon.')" class="mt-7 w-full inline-flex items-center justify-center py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-sm transition">Start 14-Day Free Trial</button>
+          </div>
+
+          <!-- Team Tier -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-7 flex flex-col">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-bold text-slate-900">Team</h3>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">Up to 10 Seats</span>
+            </div>
+            <p class="mt-2 text-sm text-slate-500">Shared data hygiene standards for finance &amp; ops teams.</p>
+            <div class="mt-5 flex items-baseline gap-1">
+              <span id="price-team" class="text-4xl font-extrabold text-slate-900">$39</span>
+              <span class="text-sm text-slate-500">/mo</span>
+            </div>
+            <ul class="mt-6 space-y-3 text-sm text-slate-600 flex-1">
+              <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i>Everything in Pro</li>
+              <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i>Shared workspaces &amp; rulebooks</li>
+              <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i>Unlimited CSV/XLSX exports</li>
+              <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i>Priority email &amp; Slack support</li>
+            </ul>
+            <button type="button" onclick="showToast('Team plan selected! Our team will be in touch.')" class="mt-7 w-full inline-flex items-center justify-center py-2.5 px-4 rounded-xl border border-slate-300 text-slate-800 font-semibold text-sm hover:bg-slate-50 transition">Contact Sales</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEO-Friendly FAQ Accordion -->
+    <section id="faq" class="border-t border-slate-200 bg-white py-16 sm:py-24">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-10">
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-600">FAQ</span>
+          <h2 class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Frequently Asked Questions</h2>
+        </div>
+
+        <div class="space-y-3" id="faq-accordion">
+          <!-- Q1 -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
+            <button type="button" class="faq-btn w-full flex items-center justify-between px-5 py-4 text-left text-sm sm:text-base font-semibold text-slate-900 hover:bg-slate-50 transition">
+              <span>Is my spreadsheet data private when using SheetPilot?</span>
+              <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0 ml-3"></i>
+            </button>
+            <div class="faq-content hidden px-5 pb-4 text-sm text-slate-600 leading-relaxed">
+              Yes, 100%. All data cleaning, deduplication, formula conversion, and debt calculations happen locally inside your browser using JavaScript. Nothing you paste is uploaded to our servers.
+            </div>
+          </div>
+
+          <!-- Q2 -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
+            <button type="button" class="faq-btn w-full flex items-center justify-between px-5 py-4 text-left text-sm sm:text-base font-semibold text-slate-900 hover:bg-slate-50 transition">
+              <span>What is the difference between Excel and Google Sheets formulas?</span>
+              <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0 ml-3"></i>
+            </button>
+            <div class="faq-content hidden px-5 pb-4 text-sm text-slate-600 leading-relaxed">
+              Google Sheets includes unique functions like <code>QUERY</code> and <code>SPLIT</code>, while older versions of Excel (like Excel 2016) lack modern dynamic array functions such as <code>XLOOKUP</code>, <code>FILTER</code>, and <code>UNIQUE</code>. Our converter gives you backward-compatible equivalents like <code>INDEX/MATCH</code> and <code>SUMPRODUCT</code>.
+            </div>
+          </div>
+
+          <!-- Q3 -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
+            <button type="button" class="faq-btn w-full flex items-center justify-between px-5 py-4 text-left text-sm sm:text-base font-semibold text-slate-900 hover:bg-slate-50 transition">
+              <span>Are there any CSV row limits on the free tool?</span>
+              <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0 ml-3"></i>
+            </button>
+            <div class="faq-content hidden px-5 pb-4 text-sm text-slate-600 leading-relaxed">
+              Since processing runs in your browser, you can easily clean tens of thousands of pasted rows for free with zero artificial paywalls. Very large multi-file exports (100k+ rows) are best suited for our Pro plan.
+            </div>
+          </div>
+
+          <!-- Q4 -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
+            <button type="button" class="faq-btn w-full flex items-center justify-between px-5 py-4 text-left text-sm sm:text-base font-semibold text-slate-900 hover:bg-slate-50 transition">
+              <span>Will SheetPilot always have a free plan?</span>
+              <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0 ml-3"></i>
+            </button>
+            <div class="faq-content hidden px-5 pb-4 text-sm text-slate-600 leading-relaxed">
+              Yes. The browser-based Data Cleaner, Formula Converter, and Debt &amp; Budget Visualizer will remain free to use without requiring an account or credit card.
+            </div>
+          </div>
+
+          <!-- Q5 -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
+            <button type="button" class="faq-btn w-full flex items-center justify-between px-5 py-4 text-left text-sm sm:text-base font-semibold text-slate-900 hover:bg-slate-50 transition">
+              <span>Can I cancel my Pro or Team subscription anytime?</span>
+              <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0 ml-3"></i>
+            </button>
+            <div class="faq-content hidden px-5 pb-4 text-sm text-slate-600 leading-relaxed">
+              Absolutely. You can upgrade, downgrade, or cancel with one click from your billing dashboard—no contracts or cancellation fees.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer with Newsletter Signup -->
+  <footer class="border-t border-slate-200 bg-slate-900 text-slate-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+        <!-- Brand -->
+        <div class="lg:col-span-4">
+          <div class="flex items-center gap-2.5 text-white mb-4">
+            <div class="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center">
+              <i data-lucide="table-2" class="w-4 h-4"></i>
+            </div>
+            <span class="font-bold text-lg tracking-tight">Sheet<span class="text-indigo-400">Pilot</span></span>
+          </div>
+          <p class="text-sm text-slate-400 leading-relaxed max-w-sm">
+            The free, privacy-first micro-SaaS toolkit for cleaning messy spreadsheets, converting formulas, and visualizing budgets right in your browser.
+          </p>
+          <a href="https://humnanoor313-web.github.io" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 mt-5 text-sm font-semibold text-indigo-300 hover:text-white border border-slate-700 hover:border-indigo-400 rounded-xl px-4 py-2.5 transition">
+            <span>Need a Custom Sheet or Dashboard?</span>
+            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="lg:col-span-3 grid grid-cols-2 gap-6 text-sm">
+          <div>
+            <h4 class="font-semibold text-white mb-3">Tools</h4>
+            <ul class="space-y-2 text-slate-400">
+              <li><a href="#studio" class="hover:text-white transition">Data Cleaner</a></li>
+              <li><a href="#studio" class="hover:text-white transition">Formula Converter</a></li>
+              <li><a href="#studio" class="hover:text-white transition">Debt Calculator</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-semibold text-white mb-3">Product</h4>
+            <ul class="space-y-2 text-slate-400">
+              <li><a href="#features" class="hover:text-white transition">Features</a></li>
+              <li><a href="#pricing" class="hover:text-white transition">Pricing</a></li>
+              <li><a href="#faq" class="hover:text-white transition">FAQ</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Newsletter -->
+        <div class="lg:col-span-5">
+          <h4 class="font-semibold text-white mb-2">Get free Excel &amp; Sheets templates</h4>
+          <p class="text-sm text-slate-400 mb-4">One practical spreadsheet tip or free template every two weeks. No spam.</p>
+          <form id="newsletter-form" class="flex flex-col sm:flex-row gap-2.5">
+            <input id="newsletter-email" type="email" required placeholder="you@company.com" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition shrink-0">Subscribe</button>
+          </form>
+          <p id="newsletter-success" class="hidden mt-2.5 text-xs font-medium text-emerald-400 flex items-center gap-1.5">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            Thanks for subscribing! Check your inbox soon.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-10 pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <span>&copy; 2027 SheetPilot. All rights reserved.</span>
+        <span>Built by <a href="https://humnanoor313-web.github.io" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-300 hover:text-white underline underline-offset-2 transition">Humna Noor</a> &middot; Excel &amp; Google Sheets dashboards, templates and automation.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Application Logic -->
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // Toast notification helper (never uses alert())
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bg = type === 'success' ? 'bg-slate-900 text-white' : 'bg-amber-600 text-white';
+      toast.className = `toast-enter pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium ${bg}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 2600);
+    }
+
+    // Safe clipboard copy (execCommand fallback for iframe compatibility)
+    function copyText(text, successMsg = 'Copied to clipboard!') {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('Could not copy automatically. Please copy manually.', 'warn');
+      }
+      document.body.removeChild(temp);
+    }
+
+    // Mobile Menu Toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    mobileMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    // Studio Tab Switching
+    const tabs = document.querySelectorAll('.studio-tab');
+    const panels = {
+      cleaner: document.getElementById('panel-cleaner'),
+      converter: document.getElementById('panel-converter'),
+      debt: document.getElementById('panel-debt')
+    };
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.tab;
+        tabs.forEach(t => {
+          t.classList.remove('bg-white', 'text-brand-600', 'border-slate-200', '-mb-px', 'font-semibold');
+          t.classList.add('border-transparent', 'text-slate-600', 'font-medium');
+        });
+        tab.classList.add('bg-white', 'text-brand-600', 'border-slate-200', '-mb-px', 'font-semibold');
+        tab.classList.remove('border-transparent', 'text-slate-600', 'font-medium');
+
+        Object.entries(panels).forEach(([key, panel]) => {
+          panel.classList.toggle('hidden', key !== target);
+        });
+
+        if (target === 'debt' && debtChartInstance) {
+          debtChartInstance.resize();
+        }
+      });
+    });
+
+    // ==========================================
+    // TOOL 1: DATA CLEANER
+    // ==========================================
+    const cleanerInput = document.getElementById('cleaner-input');
+    const ruleTrim = document.getElementById('rule-trim');
+    const ruleDedupe = document.getElementById('rule-dedupe');
+    const ruleBlanks = document.getElementById('rule-blanks');
+    const ruleSymbols = document.getElementById('rule-symbols');
+    const ruleCase = document.getElementById('rule-case');
+    const statBefore = document.getElementById('stat-before');
+    const statAfter = document.getElementById('stat-after');
+    const statRemoved = document.getElementById('stat-removed');
+    const statDelimiter = document.getElementById('stat-delimiter');
+    const cleanerTableBody = document.getElementById('cleaner-table-body');
+
+    let latestCleanedLines = [];
+
+    const sampleMessyData = `  Name,   Email,  City
+  alice   johnson, alice@EXAMPLE.com ,  new york
+  bob smith, bob@company.io,  san francisco
+  
+  alice   johnson, alice@EXAMPLE.com ,  new york
+  carol   white!, carol@mail.org,   chicago
+  DAVE BROWN, dave@startup.co,   austin   
+  bob smith, bob@company.io,  san francisco
+  `;
+
+    function toTitleCase(str) {
+      return str.toLowerCase().replace(/\b\w/g, char => char.toUpperCase());
+    }
+
+    function detectDelimiter(lines) {
+      const sample = lines.slice(0, 5).join('\n');
+      if (sample.includes('\t')) return '\t';
+      if (sample.includes(',')) return ',';
+      return null;
+    }
+
+    function runDataCleaner() {
+      const raw = cleanerInput.value;
+      if (!raw.trim()) {
+        statBefore.textContent = '0';
+        statAfter.textContent = '0';
+        statRemoved.textContent = '0';
+        statDelimiter.textContent = 'CSV (,)';
+        latestCleanedLines = [];
+        cleanerTableBody.innerHTML = '<tr><td class="p-6 text-center text-slate-400">Paste data on the left or click "Load Sample Messy Data" to preview.</td></tr>';
+        return;
+      }
+
+      const rawLines = raw.split(/\r?\n/);
+      const delim = detectDelimiter(rawLines);
+      statDelimiter.textContent = delim === '\t' ? 'TSV (Tab)' : delim === ',' ? 'CSV (,)' : 'Lines';
+
+      let processed = [];
+      const seen = new Set();
+
+      for (let line of rawLines) {
+        if (ruleBlanks.checked && line.trim() === '') continue;
+
+        if (ruleTrim.checked) {
+          line = line.replace(/\s+/g, ' ').trim();
+          if (delim === ',') {
+            line = line.split(',').map(cell => cell.trim()).join(',');
+          } else if (delim === '\t') {
+            line = line.split('\t').map(cell => cell.trim()).join('\t');
+          }
+        }
+
+        if (ruleSymbols.checked) {
+          // Keep alphanumeric, spaces, commas, tabs, dots, @, hyphens, underscores
+          line = line.replace(/[^a-zA-Z0-9\s,\t.@\-_]/g, '');
+        }
+
+        const cMode = ruleCase.value;
+        if (cMode === 'upper') line = line.toUpperCase();
+        else if (cMode === 'lower') line = line.toLowerCase();
+        else if (cMode === 'title') line = toTitleCase(line);
+
+        if (ruleDedupe.checked) {
+          const key = line.toLowerCase();
+          if (seen.has(key)) continue;
+          seen.add(key);
+        }
+
+        processed.push(line);
+      }
+
+      latestCleanedLines = processed;
+      statBefore.textContent = rawLines.length;
+      statAfter.textContent = processed.length;
+      statRemoved.textContent = Math.max(0, rawLines.length - processed.length);
+
+      // Render preview table
+      cleanerTableBody.innerHTML = '';
+      const previewSlice = processed.slice(0, 50);
+      previewSlice.forEach((row, idx) => {
+        const tr = document.createElement('tr');
+        tr.className = idx === 0 && delim ? 'bg-slate-50 font-semibold text-slate-900' : 'hover:bg-slate-50/70';
+        const cells = delim ? row.split(delim) : [row];
+        cells.forEach(cell => {
+          const td = document.createElement('td');
+          td.className = 'px-3 py-2 border-r border-slate-100 last:border-r-0 whitespace-nowrap';
+          td.textContent = cell;
+          tr.appendChild(td);
+        });
+        cleanerTableBody.appendChild(tr);
+      });
+    }
+
+    [cleanerInput, ruleTrim, ruleDedupe, ruleBlanks, ruleSymbols, ruleCase].forEach(el => {
+      el.addEventListener('input', runDataCleaner);
+      el.addEventListener('change', runDataCleaner);
+    });
+
+    document.getElementById('load-sample-btn').addEventListener('click', () => {
+      cleanerInput.value = sampleMessyData;
+      runDataCleaner();
+      showToast('Sample messy data loaded!');
+    });
+
+    document.getElementById('clear-data-btn').addEventListener('click', () => {
+      cleanerInput.value = '';
+      runDataCleaner();
+    });
+
+    document.getElementById('copy-cleaned-btn').addEventListener('click', () => {
+      if (!latestCleanedLines.length) {
+        showToast('Nothing to copy yet.', 'warn');
+        return;
+      }
+      copyText(latestCleanedLines.join('\n'), 'Cleaned data copied!');
+    });
+
+    document.getElementById('download-csv-btn').addEventListener('click', () => {
+      if (!latestCleanedLines.length) {
+        showToast('Load or paste data before downloading.', 'warn');
+        return;
+      }
+      const csvContent = latestCleanedLines.join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'sheetpilot-cleaned-data.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded sheetpilot-cleaned-data.csv');
+    });
+
+    // ==========================================
+    // TOOL 2: EXCEL <-> SHEETS FORMULA CONVERTER
+    // ==========================================
+    const formulaPresets = {
+      XLOOKUP: {
+        gs: '=XLOOKUP(A2, B2:B100, C2:C100, "Not Found")',
+        xl: '=IFERROR(INDEX(C2:C100, MATCH(A2, B2:B100, 0)), "Not Found")',
+        noteGsToXl: 'Excel 2016 and 2019 do not support XLOOKUP natively. This INDEX/MATCH + IFERROR formula works in every version of Excel.',
+        noteXlToGs: 'Google Sheets natively supports XLOOKUP (added in 2022) and handles missing lookups directly in the 4th argument.',
+        explain: 'Looks up the value in A2 within column B and returns the matching value from column C, falling back to "Not Found" if absent.'
+      },
+      FILTER: {
+        gs: '=FILTER(A2:C100, B2:B100="Active")',
+        xl: '=IFERROR(INDEX(A$2:C$100, SMALL(IF($B$2:$B$100="Active", ROW($B$2:$B$100)-ROW($B$2)+1), ROW(A1))), "")',
+        noteGsToXl: 'FILTER is only in Microsoft 365 / Excel 2021+. In Excel 2016, press Ctrl+Shift+Enter (array formula) on the INDEX/SMALL version.',
+        noteXlToGs: 'In Google Sheets, FILTER is built-in and spills rows automatically without needing array keystrokes.',
+        explain: 'Returns all rows from A2:C100 where column B equals "Active".'
+      },
+      QUERY: {
+        gs: '=QUERY(A1:D100, "SELECT A, SUM(C) WHERE B = \'Paid\' GROUP BY A", 1)',
+        xl: '=SUMIFS($C$2:$C$100, $A$2:$A$100, A2, $B$2:$B$100, "Paid")',
+        noteGsToXl: 'Excel does not have a QUERY() function. Use a PivotTable or SUMIFS for fast, cross-version totals.',
+        noteXlToGs: 'Google Sheets QUERY lets you write SQL-like statements right inside a cell to filter and aggregate ranges.',
+        explain: 'Groups data by column A and sums column C where column B is "Paid".'
+      },
+      TEXTSPLIT: {
+        gs: '=SPLIT(A2, ",")',
+        xl: '=TRIM(MID(SUBSTITUTE($A2, ",", REPT(" ", 99)), (COLUMNS($A:A)-1)*99+1, 99))',
+        noteGsToXl: 'TEXTSPLIT requires Microsoft 365. For Excel 2016, drag this TRIM/MID/SUBSTITUTE formula across columns.',
+        noteXlToGs: 'Google Sheets uses SPLIT() instead of Excel\'s TEXTSPLIT() to divide text by a delimiter.',
+        explain: 'Splits a comma-separated cell into individual columns.'
+      },
+      UNIQUE: {
+        gs: '=UNIQUE(A2:A100)',
+        xl: '=IFERROR(INDEX($A$2:$A$100, MATCH(0, COUNTIF($B$1:B1, $A$2:$A$100), 0)), "")',
+        noteGsToXl: 'UNIQUE() is not available in Excel 2016. Use this INDEX/MATCH/COUNTIF array formula (Ctrl+Shift+Enter) or Data → Remove Duplicates.',
+        noteXlToGs: 'Google Sheets natively supports UNIQUE() to output distinct rows.',
+        explain: 'Extracts a deduplicated list of values from A2:A100.'
+      },
+      SUMIFS: {
+        gs: '=SUMIFS(C2:C100, A2:A100, "West", B2:B100, ">100")',
+        xl: '=SUMIFS(C2:C100, A2:A100, "West", B2:B100, ">100")',
+        noteGsToXl: 'SUMIFS works identically in Google Sheets and all versions of Excel since 2007.',
+        noteXlToGs: 'SUMIFS is 100% compatible between Excel and Google Sheets.',
+        explain: 'Sums values in column C where column A is "West" and column B is greater than 100.'
+      },
+      IFERROR: {
+        gs: '=IFERROR(A2/B2, 0)',
+        xl: '=IFERROR(A2/B2, 0)',
+        noteGsToXl: 'IFERROR works identically in Google Sheets and Excel 2007 through 365.',
+        noteXlToGs: 'IFERROR is natively supported in both platforms with the same syntax.',
+        explain: 'Returns 0 if dividing A2 by B2 produces an error such as #DIV/0!.'
+      }
+    };
+
+    let converterDir = 'gs-to-xl';
+    let currentPreset = 'XLOOKUP';
+
+    const formulaInput = document.getElementById('formula-input');
+    const formulaOutput = document.getElementById('formula-output');
+    const formulaNoteText = document.getElementById('formula-note-text');
+    const formulaExplanation = document.getElementById('formula-explanation');
+    const sourceLabel = document.getElementById('source-formula-label');
+    const targetLabel = document.getElementById('target-formula-label');
+
+    function applyPreset(name) {
+      currentPreset = name;
+      const p = formulaPresets[name];
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        const active = btn.dataset.preset === name;
+        btn.classList.toggle('bg-indigo-50', active);
+        btn.classList.toggle('text-indigo-700', active);
+        btn.classList.toggle('border-indigo-200', active);
+        btn.classList.toggle('bg-white', !active);
+        btn.classList.toggle('text-slate-700', !active);
+        btn.classList.toggle('border-slate-200', !active);
+      });
+
+      if (converterDir === 'gs-to-xl') {
+        sourceLabel.textContent = 'Source Formula (Google Sheets)';
+        targetLabel.textContent = 'Converted Formula (Excel 2016 Compatible)';
+        formulaInput.value = p.gs;
+        formulaOutput.textContent = p.xl;
+        formulaNoteText.textContent = p.noteGsToXl;
+      } else {
+        sourceLabel.textContent = 'Source Formula (Excel)';
+        targetLabel.textContent = 'Converted Formula (Google Sheets)';
+        formulaInput.value = p.xl;
+        formulaOutput.textContent = p.gs;
+        formulaNoteText.textContent = p.noteXlToGs;
+      }
+      formulaExplanation.textContent = p.explain;
+    }
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+    });
+
+    const btnGsToXl = document.getElementById('dir-gs-to-xl');
+    const btnXlToGs = document.getElementById('dir-xl-to-gs');
+
+    function setDirection(dir) {
+      converterDir = dir;
+      btnGsToXl.classList.toggle('bg-white', dir === 'gs-to-xl');
+      btnGsToXl.classList.toggle('text-brand-600', dir === 'gs-to-xl');
+      btnGsToXl.classList.toggle('shadow-sm', dir === 'gs-to-xl');
+      btnGsToXl.classList.toggle('text-slate-600', dir !== 'gs-to-xl');
+
+      btnXlToGs.classList.toggle('bg-white', dir === 'xl-to-gs');
+      btnXlToGs.classList.toggle('text-brand-600', dir === 'xl-to-gs');
+      btnXlToGs.classList.toggle('shadow-sm', dir === 'xl-to-gs');
+      btnXlToGs.classList.toggle('text-slate-600', dir !== 'xl-to-gs');
+      applyPreset(currentPreset);
+    }
+
+    btnGsToXl.addEventListener('click', () => setDirection('gs-to-xl'));
+    btnXlToGs.addEventListener('click', () => setDirection('xl-to-gs'));
+
+    document.getElementById('convert-formula-btn').addEventListener('click', () => {
+      const val = formulaInput.value.trim().toUpperCase();
+      if (val.includes('XLOOKUP')) applyPreset('XLOOKUP');
+      else if (val.includes('FILTER')) applyPreset('FILTER');
+      else if (val.includes('QUERY')) applyPreset('QUERY');
+      else if (val.includes('SPLIT')) applyPreset('TEXTSPLIT');
+      else if (val.includes('UNIQUE')) applyPreset('UNIQUE');
+      else if (val.includes('SUMIFS')) applyPreset('SUMIFS');
+      else if (val.includes('IFERROR')) applyPreset('IFERROR');
+      else {
+        formulaOutput.textContent = formulaInput.value.trim() || '=';
+        formulaNoteText.textContent = 'Standard Excel/Sheets syntax preserved. Verify cell ranges when pasting.';
+      }
+      showToast('Formula converted!');
+    });
+
+    document.getElementById('copy-formula-btn').addEventListener('click', () => {
+      copyText(formulaOutput.textContent, 'Converted formula copied!');
+    });
+
+    // Initialize default preset
+    applyPreset('XLOOKUP');
+
+    // ==========================================
+    // TOOL 3: DEBT & BUDGET CALCULATOR + CHART.JS
+    // ==========================================
+    const debtBalanceEl = document.getElementById('debt-balance');
+    const debtAprEl = document.getElementById('debt-apr');
+    const debtPaymentEl = document.getElementById('debt-payment');
+    const debtBalanceDisplay = document.getElementById('debt-balance-display');
+    const debtAprDisplay = document.getElementById('debt-apr-display');
+    const debtPaymentDisplay = document.getElementById('debt-payment-display');
+    const kpiMonths = document.getElementById('kpi-months');
+    const kpiInterest = document.getElementById('kpi-interest');
+    const kpiTotal = document.getElementById('kpi-total');
+    const debtWarning = document.getElementById('debt-warning');
+
+    let currSymbol = '$';
+    let debtChartInstance = null;
+
+    function formatMoney(num) {
+      return `${currSymbol}${Math.round(num).toLocaleString()}`;
+    }
+
+    function updateDebtCalculator() {
+      const principal = Math.max(0, parseFloat(debtBalanceEl.value) || 0);
+      const apr = Math.max(0, parseFloat(debtAprEl.value) || 0);
+      const monthlyPayment = Math.max(1, parseFloat(debtPaymentEl.value) || 1);
+
+      debtBalanceDisplay.textContent = formatMoney(principal);
+      debtAprDisplay.textContent = `${apr.toFixed(1)}%`;
+      debtPaymentDisplay.textContent = formatMoney(monthlyPayment);
+
+      const monthlyRate = apr / 100 / 12;
+      let balance = principal;
+      let totalInterest = 0;
+      let months = 0;
+      const labels = ['Start'];
+      const remainingSeries = [Math.round(principal)];
+      const interestSeries = [0];
+
+      const firstMonthInterest = balance * monthlyRate;
+      if (principal > 0 && monthlyPayment <= firstMonthInterest) {
+        debtWarning.classList.remove('hidden');
+        kpiMonths.textContent = '∞';
+        kpiInterest.textContent = 'N/A';
+        kpiTotal.textContent = 'N/A';
+        renderDebtChart(['Start', 'Month 1'], [principal, principal], [0, firstMonthInterest]);
+        return;
+      } else {
+        debtWarning.classList.add('hidden');
+      }
+
+      while (balance > 0.01 && months < 360) {
+        months++;
+        const interest = balance * monthlyRate;
+        const payment = Math.min(balance + interest, monthlyPayment);
+        balance = Math.max(0, balance + interest - payment);
+        totalInterest += interest;
+
+        if (months % 1 === 0) {
+          labels.push(`M${months}`);
+          remainingSeries.push(Math.round(balance));
+          interestSeries.push(Math.round(totalInterest));
+        }
+      }
+
+      kpiMonths.textContent = months === 1 ? '1 mo' : `${months} mo`;
+      kpiInterest.textContent = formatMoney(totalInterest);
+      kpiTotal.textContent = formatMoney(principal + totalInterest);
+
+      renderDebtChart(labels, remainingSeries, interestSeries);
+    }
+
+    function renderDebtChart(labels, remaining, cumulativeInterest) {
+      const ctx = document.getElementById('debt-chart').getContext('2d');
+      if (debtChartInstance) {
+        debtChartInstance.data.labels = labels;
+        debtChartInstance.data.datasets[0].data = remaining;
+        debtChartInstance.data.datasets[1].data = cumulativeInterest;
+        debtChartInstance.update();
+        return;
+      }
+      debtChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Remaining Principal',
+              data: remaining,
+              borderColor: '#4F46E5',
+              backgroundColor: 'rgba(79, 70, 229, 0.1)',
+              fill: true,
+              tension: 0.3,
+              borderWidth: 2.5,
+              pointRadius: 0
+            },
+            {
+              label: 'Cumulative Interest',
+              data: cumulativeInterest,
+              borderColor: '#F59E0B',
+              backgroundColor: 'rgba(245, 158, 11, 0.08)',
+              fill: true,
+              tension: 0.3,
+              borderWidth: 2.5,
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', labels: { usePointStyle: true, font: { family: 'Inter', size: 12 } } }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: v => `${currSymbol}${v.toLocaleString()}`,
+                font: { family: 'Inter', size: 11 }
+              },
+              grid: { color: '#F1F5F9' }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { maxTicksLimit: 10, font: { family: 'Inter', size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    document.querySelectorAll('.curr-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currSymbol = btn.dataset.symbol;
+        document.querySelectorAll('.curr-btn').forEach(b => {
+          b.classList.remove('bg-white', 'text-brand-600', 'shadow-sm');
+          b.classList.add('text-slate-600');
+        });
+        btn.classList.add('bg-white', 'text-brand-600', 'shadow-sm');
+        btn.classList.remove('text-slate-600');
+        updateDebtCalculator();
+      });
+    });
+
+    [debtBalanceEl, debtAprEl, debtPaymentEl].forEach(el => {
+      el.addEventListener('input', updateDebtCalculator);
+    });
+
+    // Initialize chart on load
+    updateDebtCalculator();
+
+    // ==========================================
+    // PRICING BILLING TOGGLE
+    // ==========================================
+    const billMonthly = document.getElementById('bill-monthly');
+    const billAnnual = document.getElementById('bill-annual');
+    const pricePro = document.getElementById('price-pro');
+    const priceTeam = document.getElementById('price-team');
+
+    billMonthly.addEventListener('click', () => {
+      billMonthly.classList.add('bg-brand-600', 'text-white');
+      billMonthly.classList.remove('text-slate-600');
+      billAnnual.classList.remove('bg-brand-600', 'text-white');
+      billAnnual.classList.add('text-slate-600');
+      pricePro.textContent = '$12';
+      priceTeam.textContent = '$39';
+    });
+
+    billAnnual.addEventListener('click', () => {
+      billAnnual.classList.add('bg-brand-600', 'text-white');
+      billAnnual.classList.remove('text-slate-600');
+      billMonthly.classList.remove('bg-brand-600', 'text-white');
+      billMonthly.classList.add('text-slate-600');
+      pricePro.textContent = '$9.60';
+      priceTeam.textContent = '$31';
+    });
+
+    // ==========================================
+    // FAQ ACCORDION
+    // ==========================================
+    document.querySelectorAll('.faq-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const content = btn.nextElementSibling;
+        const icon = btn.querySelector('i');
+        const isOpen = !content.classList.contains('hidden');
+        content.classList.toggle('hidden', isOpen);
+        icon.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+      });
+    });
+
+    // ==========================================
+    // NEWSLETTER SIGNUP
+    // ==========================================
+    const newsletterForm = document.getElementById('newsletter-form');
+    const newsletterEmail = document.getElementById('newsletter-email');
+    const newsletterSuccess = document.getElementById('newsletter-success');
+    newsletterForm.addEventListener('submit', e => {
+      e.preventDefault();
+      if (!newsletterEmail.value.trim()) return;
+      newsletterSuccess.classList.remove('hidden');
+      newsletterEmail.value = '';
+      showToast('Subscribed to SheetPilot updates!');
+    });
+  </script>
+</body>
+</html>
