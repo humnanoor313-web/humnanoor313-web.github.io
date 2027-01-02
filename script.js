@@ -140,14 +140,26 @@
     });
   }
 
-  /* Contact form: validates, then opens the visitor's email app with a
-     pre-filled message. Nothing is sent by the website itself. */
+  /* Contact form: validates, then submits to Formspree via fetch.
+     Success is shown only after Formspree confirms the submission.
+     The form action holds the public Formspree endpoint; no secrets,
+     tokens, or phone numbers belong in this file. */
   var form = document.getElementById("contact-form");
   if (form) {
     var statusBox = document.getElementById("form-status");
+    var submitBtn = form.querySelector('button[type="submit"]');
+    var submitting = false;
+    function showStatus(text, kind) {
+      if (!statusBox) return;
+      statusBox.textContent = text;
+      statusBox.className = "form-status show" + (kind ? " " + kind : "");
+    }
     function validateField(field) {
       var wrap = field.closest(".field");
       var valid = field.checkValidity() && field.value.trim() !== "";
+      if (field.type === "email" && valid) {
+        valid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(field.value.trim());
+      }
       if (wrap) wrap.classList.toggle("invalid", !valid);
       field.setAttribute("aria-invalid", valid ? "false" : "true");
       return valid;
@@ -161,32 +173,52 @@
     });
     form.addEventListener("submit", function (event) {
       event.preventDefault();
+      if (submitting) return;
       var name = document.getElementById("cf-name");
       var email = document.getElementById("cf-email");
-      var type = document.getElementById("cf-type");
       var message = document.getElementById("cf-message");
-      var fields = [name, email, message];
-      var allValid = fields.map(validateField).every(Boolean);
+      var allValid = [name, email, message].map(validateField).every(Boolean);
       if (!allValid) {
-        if (statusBox) {
-          statusBox.textContent = "Please complete the highlighted fields, then try again.";
-          statusBox.classList.add("show");
-        }
+        showStatus("Please complete the highlighted fields, then try again.", "error");
         var firstInvalid = form.querySelector(".field.invalid input, .field.invalid textarea");
         if (firstInvalid) firstInvalid.focus();
         return;
       }
-      var subject = "Project enquiry — " + (type && type.value ? type.value : "Data analytics project");
-      var body = "Hi Humna,\n\n" + message.value.trim() +
-        "\n\nName: " + name.value.trim() +
-        "\nEmail: " + email.value.trim() +
-        (type && type.value ? "\nProject type: " + type.value : "");
-      window.location.href = "mailto:humnanoor1801069@gmail.com?subject=" +
-        encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-      if (statusBox) {
-        statusBox.textContent = "Your email app should now open with your message ready — just press send there. If it did not open, email humnanoor1801069@gmail.com directly.";
-        statusBox.classList.add("show");
+      submitting = true;
+      var originalLabel = submitBtn ? submitBtn.textContent : "";
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Sending…";
+        submitBtn.setAttribute("aria-busy", "true");
       }
+      showStatus("Sending your enquiry…", "");
+      fetch(form.action, {
+        method: "POST",
+        body: new FormData(form),
+        headers: { "Accept": "application/json" }
+      }).then(function (response) {
+        if (response.ok) {
+          form.reset();
+          showStatus("Thank you for contacting me! Your enquiry has been received. I'll get back to you as soon as possible.", "success");
+          return;
+        }
+        return response.json().catch(function () { return null; }).then(function (data) {
+          var detail = "";
+          if (data && data.errors && data.errors.length) {
+            detail = " " + data.errors.map(function (e) { return e.message; }).join(" ");
+          }
+          throw new Error(detail || "Submission failed.");
+        });
+      }).catch(function () {
+        showStatus("Sorry, your enquiry could not be sent just now. Please try again in a moment, or email humnanoor1801069@gmail.com directly.", "error");
+      }).finally(function () {
+        submitting = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalLabel;
+          submitBtn.removeAttribute("aria-busy");
+        }
+      });
     });
   }
 

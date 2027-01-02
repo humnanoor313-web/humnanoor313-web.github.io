@@ -164,6 +164,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:3px s
 .field.invalid .field-error{display:block}
 .form-status{margin-top:1rem;padding:.9rem 1.1rem;border-radius:10px;background:var(--accent-soft);color:var(--text);display:none}
 .form-status.show{display:block}
+.field-optional{color:var(--muted);font-weight:400}
+.field-honeypot{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.form-status.success{background:#dcfce7;color:#14532d}
+[data-theme="dark"] .form-status.success{background:#14532d;color:#dcfce7}
+.form-status.error{background:#fee2e2;color:#7f1d1d}
+[data-theme="dark"] .form-status.error{background:#7f1d1d;color:#fee2e2}
+button[type="submit"]:disabled{opacity:.65;cursor:wait}
+
 .link-list{list-style:none;display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1rem}
 .link-list a{display:inline-block;border:1.5px solid var(--border);border-radius:999px;padding:.4rem 1rem;text-decoration:none;font-weight:600;font-size:.92rem;color:var(--text);background:var(--surface)}
 .link-list a:hover{border-color:var(--accent);color:var(--accent)}
