@@ -192,9 +192,11 @@
         submitBtn.setAttribute("aria-busy", "true");
       }
       showStatus("Sending your enquiry…", "");
+      var formData = new FormData(form);
+      formData.set("_subject", "New enquiry from " + name.value.trim() + " (" + email.value.trim() + ")");
       fetch(form.action, {
         method: "POST",
-        body: new FormData(form),
+        body: formData,
         headers: { "Accept": "application/json" }
       }).then(function (response) {
         if (response.ok) {
