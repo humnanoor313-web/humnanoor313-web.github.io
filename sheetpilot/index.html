@@ -269,9 +269,9 @@
             <div class="flex flex-wrap items-center gap-2">
               <label for="file-upload-input" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-brand-600 text-white hover:bg-brand-700 cursor-pointer transition">
                 <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-                Upload CSV / Excel File
+                Upload CSV / Excel Files
               </label>
-              <input id="file-upload-input" type="file" accept=".csv,.tsv,.txt,.xlsx,.xls" class="hidden" />
+              <input id="file-upload-input" type="file" accept=".csv,.tsv,.txt,.xlsx,.xls" multiple class="hidden" />
               <button id="load-sample-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200/70 transition">
                 <i data-lucide="database" class="w-3.5 h-3.5"></i>
                 Load Sample Messy Data
@@ -303,6 +303,26 @@
               </table>
             </div>
             <p class="px-4 py-2 text-xs text-slate-500 bg-slate-50 border-t border-slate-200">Showing first 20 rows of your original file. Cleaned result is in the preview table below.</p>
+          </div>
+
+          <!-- Bulk processing results (multiple files) -->
+          <div id="bulk-results" class="hidden border border-indigo-200 rounded-xl mb-6 overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-indigo-50 px-4 py-3 border-b border-indigo-200">
+              <span class="text-sm font-bold text-slate-900">Bulk Processing <span class="text-xs font-semibold text-indigo-700 bg-white border border-indigo-200 rounded-full px-2 py-0.5 ml-1">Pro Early Access</span></span>
+              <button id="bulk-download-all" type="button" class="text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg px-3 py-1.5 transition">Download All Cleaned (one CSV)</button>
+            </div>
+            <ul id="bulk-list" class="divide-y divide-slate-100 text-sm bg-white"></ul>
+          </div>
+
+          <!-- Saved presets -->
+          <div class="bg-white border border-slate-200 rounded-xl p-4 mb-6">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 mr-1">Saved Presets <span class="text-indigo-600 normal-case tracking-normal">(Pro Early Access)</span></span>
+              <input id="preset-name" type="text" placeholder="Preset name, e.g. Client emails" class="flex-1 min-w-[180px] px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <button id="preset-save" type="button" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-brand-600 hover:bg-brand-700 text-white transition">Save Current Rules</button>
+            </div>
+            <div id="preset-list" class="flex flex-wrap gap-2 mt-3"></div>
+            <p class="text-xs text-slate-500 mt-2">Presets are saved in this browser for your signed-in email. Cloud sync is coming.</p>
           </div>
 
           <!-- Cleaning Rule Toggles -->
@@ -377,6 +397,10 @@
                   <button id="download-csv-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
                     <i data-lucide="download" class="w-3.5 h-3.5"></i>
                     Download CSV
+                  </button>
+                  <button id="download-xlsx-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+                    <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                    Download Excel
                   </button>
                 </div>
               </div>
@@ -659,11 +683,12 @@
             </div>
             <ul class="mt-6 space-y-3 text-sm text-slate-600 flex-1">
               <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i>Everything in Free</li>
-              <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i>Bulk CSV &amp; XLSX file processing</li>
-              <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i>Saved cleaning presets &amp; templates</li>
-              <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i>REST API access (10k req/mo)</li>
+              <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i>Bulk CSV &amp; XLSX processing (multiple files)</li>
+              <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i>Saved cleaning presets</li>
+              <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i>Excel (.xlsx) download of cleaned data</li>
             </ul>
-            <button type="button" onclick="joinWaitlist('Pro')" class="mt-7 w-full inline-flex items-center justify-center py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-sm transition">Join Pro Waitlist</button>
+            <a href="https://humnanoorbaloch.gumroad.com/l/sheetpilot-pro" target="_blank" rel="noopener noreferrer" class="mt-7 w-full inline-flex items-center justify-center py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-sm transition">Get Pro — Founding Early Access</a>
+            <p class="mt-2 text-xs text-slate-500 text-center">Secure checkout via Gumroad. Use the same email as your SheetPilot account; activation within 24 hours.</p>
           </div>
 
           <!-- Team Tier -->
@@ -1526,6 +1551,122 @@
     ['dragenter', 'dragover'].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.add('border-brand-500', 'bg-indigo-50'); }));
     ['dragleave', 'drop'].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.remove('border-brand-500', 'bg-indigo-50'); }));
     dropZone.addEventListener('drop', e => handleUploadedFile(e.dataTransfer.files[0]));
+
+    // ==========================================
+    // PRO EARLY ACCESS: bulk files, saved presets, Excel download
+    // ==========================================
+    function cleanTextWithRules(text) {
+      const rawLines = text.split(/\r?\n/);
+      const delim = detectDelimiter(rawLines);
+      const seen = new Set(); const out = [];
+      for (let line of rawLines) {
+        if (ruleBlanks.checked && line.trim() === '') continue;
+        if (ruleTrim.checked) {
+          line = line.replace(/\s+/g, ' ').trim();
+          if (delim) line = line.split(delim).map(c => c.trim()).join(delim);
+        }
+        if (ruleSymbols.checked) line = line.replace(/[^a-zA-Z0-9\s,\t.@\-_]/g, '');
+        if (ruleCase.value === 'upper') line = line.toUpperCase();
+        else if (ruleCase.value === 'lower') line = line.toLowerCase();
+        else if (ruleCase.value === 'title') line = toTitleCase(line);
+        if (ruleDedupe.checked) { const k = line.toLowerCase(); if (seen.has(k)) continue; seen.add(k); }
+        out.push(line);
+      }
+      return out;
+    }
+    async function fileToText(file) {
+      const ext = file.name.split('.').pop().toLowerCase();
+      if (ext === 'xlsx' || ext === 'xls') {
+        const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+        return XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]]);
+      }
+      return file.text();
+    }
+    let bulkCleaned = [];
+    async function handleBulkFiles(files) {
+      bulkCleaned = [];
+      for (const file of files) {
+        try {
+          const cleaned = cleanTextWithRules(await fileToText(file));
+          bulkCleaned.push({ name: file.name.replace(/\.[^.]+$/, '') + '-cleaned.csv', lines: cleaned });
+        } catch (e) { showToast('Could not read ' + file.name); }
+      }
+      const box = document.getElementById('bulk-results');
+      document.getElementById('bulk-list').innerHTML = bulkCleaned.map((f, i) =>
+        '<li class="flex items-center justify-between gap-3 px-4 py-2.5"><span class="font-medium text-slate-700 truncate">' + escapeHtml(f.name) +
+        ' <span class="text-xs text-slate-500">(' + f.lines.length + ' rows)</span></span>' +
+        '<button type="button" data-bulk="' + i + '" class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5 shrink-0">Download</button></li>').join('');
+      box.classList.remove('hidden');
+      box.querySelectorAll('[data-bulk]').forEach(b => b.addEventListener('click', () => downloadText(bulkCleaned[+b.dataset.bulk].lines.join('\n'), bulkCleaned[+b.dataset.bulk].name)));
+      showToast(bulkCleaned.length + ' files cleaned.');
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    function downloadText(text, filename) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+      a.download = filename; a.click(); URL.revokeObjectURL(a.href);
+    }
+    document.getElementById('bulk-download-all').addEventListener('click', () => {
+      const combined = bulkCleaned.flatMap(f => f.lines.map(l => '"' + f.name + '",' + l));
+      downloadText('source_file,data\n' + combined.join('\n'), 'sheetpilot-bulk-cleaned.csv');
+    });
+    // Route multiple files to bulk, single file to preview
+    document.getElementById('file-upload-input').addEventListener('change', e => {
+      if (e.target.files.length > 1) { handleBulkFiles([...e.target.files]); }
+    });
+    dropZone.addEventListener('drop', e => {
+      if (e.dataTransfer.files.length > 1) handleBulkFiles([...e.dataTransfer.files]);
+    });
+
+    // Saved presets (browser storage, per signed-in email)
+    function presetKey() {
+      const chip = document.getElementById('auth-user-chip');
+      const who = chip && !chip.classList.contains('hidden') ? chip.textContent : 'guest';
+      return 'sheetpilot_presets_' + who;
+    }
+    function loadPresets() { try { return JSON.parse(localStorage.getItem(presetKey()) || '[]'); } catch (e) { return []; } }
+    function renderPresets() {
+      const list = document.getElementById('preset-list');
+      const presets = loadPresets();
+      list.innerHTML = presets.length ? '' : '<span class="text-xs text-slate-400">No presets yet. Set your cleaning rules, name them, and save.</span>';
+      presets.forEach((pr, i) => {
+        const wrap = document.createElement('span');
+        wrap.className = 'inline-flex items-center gap-1 bg-indigo-50 border border-indigo-200 rounded-full pl-3 pr-1 py-1';
+        wrap.innerHTML = '<button type="button" class="text-xs font-semibold text-indigo-700">' + escapeHtml(pr.name) + '</button>' +
+          '<button type="button" aria-label="Delete preset" class="text-indigo-400 hover:text-red-600 px-1 text-sm leading-none">&times;</button>';
+        wrap.children[0].addEventListener('click', () => {
+          ruleTrim.checked = pr.trim; ruleDedupe.checked = pr.dedupe; ruleBlanks.checked = pr.blanks;
+          ruleSymbols.checked = pr.symbols; ruleCase.value = pr.caseMode; runDataCleaner();
+          showToast('Preset applied: ' + pr.name);
+        });
+        wrap.children[1].addEventListener('click', () => {
+          const all = loadPresets(); all.splice(i, 1);
+          localStorage.setItem(presetKey(), JSON.stringify(all)); renderPresets();
+        });
+        list.appendChild(wrap);
+      });
+    }
+    document.getElementById('preset-save').addEventListener('click', () => {
+      const name = document.getElementById('preset-name').value.trim();
+      if (!name) { showToast('Give your preset a name first.'); return; }
+      const all = loadPresets().filter(p => p.name !== name);
+      all.push({ name, trim: ruleTrim.checked, dedupe: ruleDedupe.checked, blanks: ruleBlanks.checked, symbols: ruleSymbols.checked, caseMode: ruleCase.value });
+      localStorage.setItem(presetKey(), JSON.stringify(all));
+      document.getElementById('preset-name').value = '';
+      renderPresets(); showToast('Preset saved: ' + name);
+    });
+    renderPresets();
+
+    // Download cleaned data as Excel
+    document.getElementById('download-xlsx-btn').addEventListener('click', () => {
+      if (!latestCleanedLines.length) { showToast('Clean some data first.'); return; }
+      if (typeof XLSX === 'undefined') { showToast('Excel writer could not load. Download CSV instead.'); return; }
+      const delim = latestCleanedLines[0].includes('\t') ? '\t' : ',';
+      const rows = latestCleanedLines.map(l => l.split(delim));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Cleaned Data');
+      XLSX.writeFile(wb, 'sheetpilot-cleaned.xlsx');
+    });
 
     // ==========================================
     // AUTH (Supabase) — paste project URL + anon public key below.
