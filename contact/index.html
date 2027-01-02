@@ -117,37 +117,52 @@
     <div>
       <h2 style="font-size:1.3rem">Send a message</h2>
 
-    <form id="contact-form" novalidate>
+    <form id="contact-form" action="https://formspree.io/f/xqpboeok" method="POST" novalidate>
       <div class="field">
-        <label for="cf-name">Your name</label>
+        <label for="cf-name">Full Name <span aria-hidden="true">*</span></label>
         <input id="cf-name" name="name" type="text" autocomplete="name" required aria-describedby="cf-name-error">
-        <p class="field-error" id="cf-name-error">Please enter your name.</p>
+        <p class="field-error" id="cf-name-error">Please enter your full name.</p>
       </div>
       <div class="field">
-        <label for="cf-email">Your email</label>
+        <label for="cf-email">Email Address <span aria-hidden="true">*</span></label>
         <input id="cf-email" name="email" type="email" autocomplete="email" required aria-describedby="cf-email-error">
         <p class="field-error" id="cf-email-error">Please enter a valid email address.</p>
       </div>
       <div class="field">
-        <label for="cf-type">Project type</label>
-        <select id="cf-type" name="type">
-          <option>Excel dashboard</option>
-          <option>Google Sheets automation</option>
-          <option>Power BI dashboard</option>
-          <option>KNIME workflow automation</option>
-          <option>Data cleaning &amp; reporting</option>
-          <option>Custom template / tracker</option>
-          <option>Remote role opportunity</option>
-          <option>Something else</option>
+        <label for="cf-type">Service Interested In</label>
+        <select id="cf-type" name="service">
+          <option>Excel Dashboard Development</option>
+          <option>Google Sheets Automation</option>
+          <option>Power BI Dashboard Development</option>
+          <option>KNIME Workflow Automation</option>
+          <option>Excel Data Cleaning &amp; Reporting</option>
+          <option>Custom Template / Tracker</option>
+          <option>Remote Role Opportunity</option>
+          <option>Something Else</option>
         </select>
       </div>
       <div class="field">
-        <label for="cf-message">Tell me about your project</label>
+        <label for="cf-budget">Project Budget <span class="field-optional">(optional)</span></label>
+        <select id="cf-budget" name="budget">
+          <option value="">Prefer not to say</option>
+          <option>Under $100</option>
+          <option>$100 – $300</option>
+          <option>$300 – $1,000</option>
+          <option>Over $1,000</option>
+          <option>Monthly / ongoing role</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="cf-message">Project Details <span aria-hidden="true">*</span></label>
         <textarea id="cf-message" name="message" rows="6" required aria-describedby="cf-message-error" placeholder="What data do you have, what should the result look like, and when do you need it?"></textarea>
         <p class="field-error" id="cf-message-error">Please add a short description of your project.</p>
       </div>
-      <button class="btn btn-primary" type="submit" data-event="contact_form_submit">Send via my email app</button>
-      <p style="margin-top:.8rem;color:var(--muted);font-size:.92rem">This form opens your own email app with the message pre-filled — nothing is sent until you press send there.</p>
+      <input type="hidden" name="_subject" value="New project enquiry from portfolio website">
+      <div class="field-honeypot" aria-hidden="true">
+        <label for="cf-website">Leave this field empty</label>
+        <input id="cf-website" name="_gotcha" type="text" tabindex="-1" autocomplete="off">
+      </div>
+      <button class="btn btn-primary" type="submit" data-event="contact_form_submit">Send Enquiry</button>
       <div class="form-status" id="form-status" role="status" aria-live="polite"></div>
     </form>
 
