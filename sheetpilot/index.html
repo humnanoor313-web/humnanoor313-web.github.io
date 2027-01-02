@@ -822,6 +822,7 @@
           <h4 class="font-semibold text-white mb-2">Get free templates &amp; Pro launch updates</h4>
           <p class="text-sm text-slate-400 mb-4">One practical spreadsheet tip or free template every two weeks, plus a note when Pro launches. No spam.</p>
           <form id="newsletter-form" class="flex flex-col sm:flex-row gap-2.5">
+            <input id="newsletter-name" type="text" placeholder="Your name" autocomplete="name" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
             <input id="newsletter-email" type="email" required placeholder="you@company.com" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
             <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition shrink-0">Subscribe</button>
           </form>
@@ -1423,7 +1424,8 @@
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
           body: JSON.stringify({
             email: email,
-            _subject: waitlistPlan ? ('SheetPilot ' + waitlistPlan + ' waitlist signup') : 'SheetPilot newsletter signup',
+            name: (document.getElementById('newsletter-name').value || '').trim(),
+            _subject: (waitlistPlan ? ('SheetPilot ' + waitlistPlan + ' waitlist') : 'SheetPilot newsletter') + ' — ' + ((document.getElementById('newsletter-name').value || '').trim() || 'No name') + ' (' + email + ')',
             source: 'SheetPilot website',
             plan: waitlistPlan || 'Newsletter',
             message: (waitlistPlan ? ('Please add me to the SheetPilot ' + waitlistPlan + ' waitlist.') : 'Please subscribe me to SheetPilot updates.')
@@ -1432,6 +1434,7 @@
         if (!res.ok) throw new Error('submit failed');
         newsletterSuccess.classList.remove('hidden');
         newsletterEmail.value = '';
+        document.getElementById('newsletter-name').value = '';
         showToast('Thanks! You are on the list.');
       } catch (err) {
         showToast('Could not send right now. Please try again in a minute.');
