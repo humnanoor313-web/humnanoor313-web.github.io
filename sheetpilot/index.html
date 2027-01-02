@@ -81,6 +81,9 @@
   <!-- Lucide Icons via CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
+  <!-- SheetJS: reads .xlsx files locally in the browser (no upload to any server) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
   <!-- Chart.js via CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
@@ -145,7 +148,7 @@
 
         <!-- Desktop CTA -->
         <div class="hidden md:flex items-center gap-3">
-          <a href="#pricing" class="text-sm font-medium text-slate-600 hover:text-slate-900 px-3 py-2 transition">Log in</a>
+          <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-3 py-1.5">Free &middot; No Sign-Up</span>
           <a href="#studio" class="inline-flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm shadow-brand-600/20 transition">
             <span>Try Free Tool</span>
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
@@ -256,9 +259,14 @@
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
             <div>
               <h3 class="text-lg font-bold text-slate-900">Instant CSV &amp; List Data Cleaner</h3>
-              <p class="text-sm text-slate-500">Paste messy CSV, tab-separated rows, or text lines. Cleaning happens automatically.</p>
+              <p class="text-sm text-slate-500">Upload a CSV or Excel (.xlsx) file, or paste messy rows. Cleaning happens automatically in your browser &mdash; your file is never sent to a server.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+              <label for="file-upload-input" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-brand-600 text-white hover:bg-brand-700 cursor-pointer transition">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                Upload CSV / Excel File
+              </label>
+              <input id="file-upload-input" type="file" accept=".csv,.tsv,.txt,.xlsx,.xls" class="hidden" />
               <button id="load-sample-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200/70 transition">
                 <i data-lucide="database" class="w-3.5 h-3.5"></i>
                 Load Sample Messy Data
@@ -267,6 +275,11 @@
                 Clear
               </button>
             </div>
+          </div>
+
+          <div id="drop-zone" class="border-2 border-dashed border-slate-300 rounded-xl px-4 py-5 mb-6 text-center text-sm text-slate-500 bg-slate-50/60 transition">
+            <span class="font-semibold text-slate-700">Drag &amp; drop</span> your .csv, .tsv, .txt or .xlsx file here, or use the Upload button above.
+            <span id="uploaded-file-name" class="block mt-1 text-xs font-medium text-brand-600"></span>
           </div>
 
           <!-- Cleaning Rule Toggles -->
@@ -627,7 +640,7 @@
               <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i>Saved cleaning presets &amp; templates</li>
               <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i>REST API access (10k req/mo)</li>
             </ul>
-            <button type="button" onclick="showToast('Pro plan selected! Sign-up opens soon.')" class="mt-7 w-full inline-flex items-center justify-center py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-sm transition">Start 14-Day Free Trial</button>
+            <button type="button" onclick="joinWaitlist('Pro')" class="mt-7 w-full inline-flex items-center justify-center py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-sm transition">Join Pro Waitlist</button>
           </div>
 
           <!-- Team Tier -->
@@ -647,7 +660,7 @@
               <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i>Unlimited CSV/XLSX exports</li>
               <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i>Priority email &amp; Slack support</li>
             </ul>
-            <button type="button" onclick="showToast('Team plan selected! Our team will be in touch.')" class="mt-7 w-full inline-flex items-center justify-center py-2.5 px-4 rounded-xl border border-slate-300 text-slate-800 font-semibold text-sm hover:bg-slate-50 transition">Contact Sales</button>
+            <button type="button" onclick="joinWaitlist('Team')" class="mt-7 w-full inline-flex items-center justify-center py-2.5 px-4 rounded-xl border border-slate-300 text-slate-800 font-semibold text-sm hover:bg-slate-50 transition">Join Team Waitlist</button>
           </div>
         </div>
       </div>
@@ -691,7 +704,7 @@
               <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0 ml-3"></i>
             </button>
             <div class="faq-content hidden px-5 pb-4 text-sm text-slate-600 leading-relaxed">
-              Since processing runs in your browser, you can easily clean tens of thousands of pasted rows for free with zero artificial paywalls. Very large multi-file exports (100k+ rows) are best suited for our Pro plan.
+              Since processing runs in your browser, you can easily clean tens of thousands of pasted rows for free with zero artificial paywalls. Very large files may be slow in the browser; a Pro plan for bulk files is planned.
             </div>
           </div>
 
@@ -709,11 +722,11 @@
           <!-- Q5 -->
           <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
             <button type="button" class="faq-btn w-full flex items-center justify-between px-5 py-4 text-left text-sm sm:text-base font-semibold text-slate-900 hover:bg-slate-50 transition">
-              <span>Can I cancel my Pro or Team subscription anytime?</span>
+              <span>Is there a Pro or Team plan I can buy today?</span>
               <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0 ml-3"></i>
             </button>
             <div class="faq-content hidden px-5 pb-4 text-sm text-slate-600 leading-relaxed">
-              Absolutely. You can upgrade, downgrade, or cancel with one click from your billing dashboard—no contracts or cancellation fees.
+              Not yet. SheetPilot is currently a free browser tool with no account and no payment. Pro and Team are planned; join the waitlist in the footer and we will email you when they launch.
             </div>
           </div>
         </div>
@@ -764,8 +777,8 @@
 
         <!-- Newsletter -->
         <div class="lg:col-span-5">
-          <h4 class="font-semibold text-white mb-2">Get free Excel &amp; Sheets templates</h4>
-          <p class="text-sm text-slate-400 mb-4">One practical spreadsheet tip or free template every two weeks. No spam.</p>
+          <h4 class="font-semibold text-white mb-2">Get free templates &amp; Pro launch updates</h4>
+          <p class="text-sm text-slate-400 mb-4">One practical spreadsheet tip or free template every two weeks, plus a note when Pro launches. No spam.</p>
           <form id="newsletter-form" class="flex flex-col sm:flex-row gap-2.5">
             <input id="newsletter-email" type="email" required placeholder="you@company.com" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
             <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition shrink-0">Subscribe</button>
@@ -1348,13 +1361,83 @@
     const newsletterForm = document.getElementById('newsletter-form');
     const newsletterEmail = document.getElementById('newsletter-email');
     const newsletterSuccess = document.getElementById('newsletter-success');
-    newsletterForm.addEventListener('submit', e => {
+    let waitlistPlan = '';
+    window.joinWaitlist = function(plan) {
+      waitlistPlan = plan;
+      showToast(plan + ' is not live yet — add your email below to join the waitlist.');
+      document.getElementById('newsletter-email').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => document.getElementById('newsletter-email').focus(), 600);
+    };
+
+    newsletterForm.addEventListener('submit', async e => {
       e.preventDefault();
-      if (!newsletterEmail.value.trim()) return;
-      newsletterSuccess.classList.remove('hidden');
-      newsletterEmail.value = '';
-      showToast('Subscribed to SheetPilot updates!');
+      const email = newsletterEmail.value.trim();
+      if (!email) return;
+      const btn = newsletterForm.querySelector('button[type="submit"]');
+      btn.disabled = true; btn.textContent = 'Sending...';
+      try {
+        const res = await fetch('https://formspree.io/f/xqpboeok', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            email: email,
+            _subject: waitlistPlan ? ('SheetPilot ' + waitlistPlan + ' waitlist signup') : 'SheetPilot newsletter signup',
+            source: 'SheetPilot website',
+            plan: waitlistPlan || 'Newsletter',
+            message: (waitlistPlan ? ('Please add me to the SheetPilot ' + waitlistPlan + ' waitlist.') : 'Please subscribe me to SheetPilot updates.')
+          })
+        });
+        if (!res.ok) throw new Error('submit failed');
+        newsletterSuccess.classList.remove('hidden');
+        newsletterEmail.value = '';
+        showToast('Thanks! You are on the list.');
+      } catch (err) {
+        showToast('Could not send right now. Please try again in a minute.');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Subscribe';
+      }
     });
+
+    // ==========================================
+    // FILE UPLOAD (CSV / TSV / TXT / XLSX) — read locally, never uploaded
+    // ==========================================
+    const fileInput = document.getElementById('file-upload-input');
+    const dropZone = document.getElementById('drop-zone');
+    const uploadedName = document.getElementById('uploaded-file-name');
+
+    async function handleUploadedFile(file) {
+      if (!file) return;
+      const name = file.name || 'file';
+      const ext = name.split('.').pop().toLowerCase();
+      try {
+        let text = '';
+        if (ext === 'xlsx' || ext === 'xls') {
+          if (typeof XLSX === 'undefined') { showToast('Excel reader could not load. Please save as CSV and upload that.'); return; }
+          const buf = await file.arrayBuffer();
+          const wb = XLSX.read(buf, { type: 'array' });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          text = XLSX.utils.sheet_to_csv(sheet);
+        } else if (['csv', 'tsv', 'txt'].includes(ext)) {
+          text = await file.text();
+        } else {
+          showToast('Please upload a .csv, .tsv, .txt or .xlsx file.');
+          return;
+        }
+        if (!text.trim()) { showToast('That file looks empty.'); return; }
+        const input = document.getElementById('cleaner-input');
+        input.value = text;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        uploadedName.textContent = 'Loaded: ' + name + ' (processed locally in your browser)';
+        showToast('File loaded: ' + name);
+      } catch (err) {
+        showToast('Could not read that file. Try saving it as CSV and upload again.');
+      }
+    }
+
+    fileInput.addEventListener('change', () => { handleUploadedFile(fileInput.files[0]); fileInput.value = ''; });
+    ['dragenter', 'dragover'].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.add('border-brand-500', 'bg-indigo-50'); }));
+    ['dragleave', 'drop'].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.remove('border-brand-500', 'bg-indigo-50'); }));
+    dropZone.addEventListener('drop', e => handleUploadedFile(e.dataTransfer.files[0]));
   </script>
 </body>
 </html>
