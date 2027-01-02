@@ -977,6 +977,55 @@
       return null;
     }
 
+    let latestCleanedRows = [];
+
+    function parseDelimited(text, delim) {
+      const rows = []; let row = [], cell = '', inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (inQuotes) {
+          if (ch === '"') {
+            if (text[i + 1] === '"') { cell += '"'; i++; }
+            else inQuotes = false;
+          } else cell += ch;
+        } else if (ch === '"') inQuotes = true;
+        else if (delim && ch === delim) { row.push(cell); cell = ''; }
+        else if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+        else if (ch !== '\r') cell += ch;
+      }
+      if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+      return rows;
+    }
+    function csvEscape(v) {
+      const str = String(v == null ? '' : v);
+      return /[",\n\r]/.test(str) ? '"' + str.replace(/"/g, '""') + '"' : str;
+    }
+    function rowsToCsv(rows) {
+      return rows.map(r => r.map(csvEscape).join(',')).join('\r\n');
+    }
+    function cleanRows(rows) {
+      const seen = new Set(); const out = [];
+      for (let cells of rows) {
+        if (ruleBlanks.checked && cells.every(c => c.trim() === '')) continue;
+        cells = cells.map(cell => {
+          let v = cell;
+          if (ruleTrim.checked) v = v.replace(/\s+/g, ' ').trim();
+          if (ruleSymbols.checked) v = v.replace(/[^a-zA-Z0-9\s.@\-_]/g, '');
+          if (ruleCase.value === 'upper') v = v.toUpperCase();
+          else if (ruleCase.value === 'lower') v = v.toLowerCase();
+          else if (ruleCase.value === 'title') v = toTitleCase(v);
+          return v;
+        });
+        if (ruleDedupe.checked) {
+          const key = cells.join('\u0001').toLowerCase();
+          if (seen.has(key)) continue;
+          seen.add(key);
+        }
+        out.push(cells);
+      }
+      return out;
+    }
+
     function runDataCleaner() {
       const raw = cleanerInput.value;
       if (!raw.trim()) {
@@ -985,60 +1034,23 @@
         statRemoved.textContent = '0';
         statDelimiter.textContent = 'CSV (,)';
         latestCleanedLines = [];
+        latestCleanedRows = [];
         cleanerTableBody.innerHTML = '<tr><td class="p-6 text-center text-slate-400">Paste data on the left or click "Load Sample Messy Data" to preview.</td></tr>';
         return;
       }
-
-      const rawLines = raw.split(/\r?\n/);
-      const delim = detectDelimiter(rawLines);
+      const delim = detectDelimiter(raw.split(/\r?\n/));
       statDelimiter.textContent = delim === '\t' ? 'TSV (Tab)' : delim === ',' ? 'CSV (,)' : 'Lines';
-
-      let processed = [];
-      const seen = new Set();
-
-      for (let line of rawLines) {
-        if (ruleBlanks.checked && line.trim() === '') continue;
-
-        if (ruleTrim.checked) {
-          line = line.replace(/\s+/g, ' ').trim();
-          if (delim === ',') {
-            line = line.split(',').map(cell => cell.trim()).join(',');
-          } else if (delim === '\t') {
-            line = line.split('\t').map(cell => cell.trim()).join('\t');
-          }
-        }
-
-        if (ruleSymbols.checked) {
-          // Keep alphanumeric, spaces, commas, tabs, dots, @, hyphens, underscores
-          line = line.replace(/[^a-zA-Z0-9\s,\t.@\-_]/g, '');
-        }
-
-        const cMode = ruleCase.value;
-        if (cMode === 'upper') line = line.toUpperCase();
-        else if (cMode === 'lower') line = line.toLowerCase();
-        else if (cMode === 'title') line = toTitleCase(line);
-
-        if (ruleDedupe.checked) {
-          const key = line.toLowerCase();
-          if (seen.has(key)) continue;
-          seen.add(key);
-        }
-
-        processed.push(line);
-      }
-
-      latestCleanedLines = processed;
-      statBefore.textContent = rawLines.length;
+      const rawRows = parseDelimited(raw, delim);
+      const processed = cleanRows(rawRows);
+      latestCleanedRows = processed;
+      latestCleanedLines = processed.map(r => r.join(delim || ','));
+      statBefore.textContent = rawRows.length;
       statAfter.textContent = processed.length;
-      statRemoved.textContent = Math.max(0, rawLines.length - processed.length);
-
-      // Render preview table
+      statRemoved.textContent = Math.max(0, rawRows.length - processed.length);
       cleanerTableBody.innerHTML = '';
-      const previewSlice = processed.slice(0, 50);
-      previewSlice.forEach((row, idx) => {
+      processed.slice(0, 50).forEach((cells, idx) => {
         const tr = document.createElement('tr');
         tr.className = idx === 0 && delim ? 'bg-slate-50 font-semibold text-slate-900' : 'hover:bg-slate-50/70';
-        const cells = delim ? row.split(delim) : [row];
         cells.forEach(cell => {
           const td = document.createElement('td');
           td.className = 'px-3 py-2 border-r border-slate-100 last:border-r-0 whitespace-nowrap';
@@ -1078,7 +1090,7 @@
         showToast('Load or paste data before downloading.', 'warn');
         return;
       }
-      const csvContent = latestCleanedLines.join('\n');
+      const csvContent = '\ufeff' + rowsToCsv(latestCleanedRows);
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1556,23 +1568,8 @@
     // PRO EARLY ACCESS: bulk files, saved presets, Excel download
     // ==========================================
     function cleanTextWithRules(text) {
-      const rawLines = text.split(/\r?\n/);
-      const delim = detectDelimiter(rawLines);
-      const seen = new Set(); const out = [];
-      for (let line of rawLines) {
-        if (ruleBlanks.checked && line.trim() === '') continue;
-        if (ruleTrim.checked) {
-          line = line.replace(/\s+/g, ' ').trim();
-          if (delim) line = line.split(delim).map(c => c.trim()).join(delim);
-        }
-        if (ruleSymbols.checked) line = line.replace(/[^a-zA-Z0-9\s,\t.@\-_]/g, '');
-        if (ruleCase.value === 'upper') line = line.toUpperCase();
-        else if (ruleCase.value === 'lower') line = line.toLowerCase();
-        else if (ruleCase.value === 'title') line = toTitleCase(line);
-        if (ruleDedupe.checked) { const k = line.toLowerCase(); if (seen.has(k)) continue; seen.add(k); }
-        out.push(line);
-      }
-      return out;
+      const delim = detectDelimiter(text.split(/\r?\n/));
+      return cleanRows(parseDelimited(text, delim)).map(r => r.map(csvEscape).join(','));
     }
     async function fileToText(file) {
       const ext = file.name.split('.').pop().toLowerCase();
@@ -1659,13 +1656,33 @@
 
     // Download cleaned data as Excel
     document.getElementById('download-xlsx-btn').addEventListener('click', () => {
-      if (!latestCleanedLines.length) { showToast('Clean some data first.'); return; }
+      if (!latestCleanedRows.length) { showToast('Clean some data first.'); return; }
       if (typeof XLSX === 'undefined') { showToast('Excel writer could not load. Download CSV instead.'); return; }
-      const delim = latestCleanedLines[0].includes('\t') ? '\t' : ',';
-      const rows = latestCleanedLines.map(l => l.split(delim));
+      const typed = latestCleanedRows.map((row, ri) => row.map(v => {
+        if (ri === 0) return v;
+        const t = String(v).trim();
+        if (/^-?\d+(\.\d+)?$/.test(t) && !/^0\d/.test(t)) return Number(t);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(t)) { const d = new Date(t + 'T00:00:00'); if (!isNaN(d)) return d; }
+        return v;
+      }));
+      const ws = XLSX.utils.aoa_to_sheet(typed, { cellDates: true });
+      const cols = typed.reduce((m, r) => Math.max(m, r.length), 0);
+      ws['!cols'] = Array.from({ length: cols }, (_, c) => ({
+        wch: Math.min(42, Math.max(12, ...typed.map(r => String(r[c] == null ? '' : r[c]).length + 2)))
+      }));
+      if (cols > 0 && typed.length > 1) {
+        ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: typed.length - 1, c: cols - 1 } }) };
+      }
+      ws['!sheetViews'] = [{ state: 'frozen', ySplit: 1, topLeftCell: 'A2', activePane: 'bottomLeft' }];
+      // Header styling where supported
+      for (let c = 0; c < cols; c++) {
+        const cell = ws[XLSX.utils.encode_cell({ r: 0, c })];
+        if (cell) cell.s = { font: { bold: true, color: { rgb: 'FFFFFF' } }, fill: { fgColor: { rgb: '4F46E5' } }, alignment: { horizontal: 'center' } };
+      }
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Cleaned Data');
+      XLSX.utils.book_append_sheet(wb, ws, 'Cleaned Data');
       XLSX.writeFile(wb, 'sheetpilot-cleaned.xlsx');
+      showToast('Downloaded sheetpilot-cleaned.xlsx');
     });
 
     // ==========================================
