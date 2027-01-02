@@ -1,17 +1,15 @@
-# Humna Noor Baloch — Portfolio
+# Humna Noor Baloch — Portfolio Website
 
-Personal portfolio website for **Humna Noor Baloch**, Excel & Google Sheets Specialist | Data Analytics & Dashboard Designer.
+Remote Data Analyst · Excel & Google Sheets Dashboard Developer · Power BI Dashboard Developer · KNIME Workflow Automation Specialist.
 
-Live at: https://humnanoor313-web.github.io/
+Live site: https://humnanoor313-web.github.io/
 
-## Files
+## Structure
+- `index.html` — homepage
+- `about/`, `contact/`, `portfolio/` — about, contact and case-studies pages
+- `services/` — Excel dashboards, Google Sheets automation, Power BI, KNIME, data cleaning
+- `blog/` — practical Excel, Google Sheets and Power BI guides
+- `spreadsheet-template-catalog.html` — 204-template showcase catalog (previews only, commission a custom version)
+- `styles.css`, `script.js` — shared design system and vanilla JavaScript (no libraries, no trackers by default)
 
-- `index.html` — page content and structure
-- `styles.css` — all styling (responsive, emerald/slate palette)
-- `script.js` — mobile navigation and scroll animations
-- `Humna_Noor_Baloch_Resume.pdf` — downloadable resume
-- `images/` — template listing graphics
-- `og-image.png` — social sharing preview image
-- `robots.txt` / `sitemap.xml` — search engine indexing
-
-No external dependencies. Served by GitHub Pages from the `main` branch.
+Static HTML/CSS/JS. Compatible with GitHub Pages and Cloudflare Pages. No build step.
