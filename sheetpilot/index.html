@@ -81,6 +81,9 @@
   <!-- Lucide Icons via CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
+  <!-- Supabase Auth (free): real email/password accounts for SheetPilot -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <!-- SheetJS: reads .xlsx files locally in the browser (no upload to any server) -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 
@@ -148,7 +151,9 @@
 
         <!-- Desktop CTA -->
         <div class="hidden md:flex items-center gap-3">
-          <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-3 py-1.5">Free &middot; No Sign-Up</span>
+          <span id="auth-user-chip" class="hidden text-xs font-semibold text-slate-700 bg-slate-100 border border-slate-200 rounded-full px-3 py-1.5 max-w-[180px] truncate"></span>
+          <button id="auth-open-btn" type="button" class="text-sm font-semibold text-brand-600 hover:text-brand-700 px-3 py-2 transition">Sign in</button>
+          <button id="auth-signout-btn" type="button" class="hidden text-sm font-semibold text-slate-600 hover:text-slate-900 px-3 py-2 transition">Sign out</button>
           <a href="#studio" class="inline-flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm shadow-brand-600/20 transition">
             <span>Try Free Tool</span>
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
@@ -280,6 +285,24 @@
           <div id="drop-zone" class="border-2 border-dashed border-slate-300 rounded-xl px-4 py-5 mb-6 text-center text-sm text-slate-500 bg-slate-50/60 transition">
             <span class="font-semibold text-slate-700">Drag &amp; drop</span> your .csv, .tsv, .txt or .xlsx file here, or use the Upload button above.
             <span id="uploaded-file-name" class="block mt-1 text-xs font-medium text-brand-600"></span>
+          </div>
+
+          <!-- Uploaded file preview -->
+          <div id="file-preview" class="hidden border border-slate-200 rounded-xl mb-6 overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-4 py-3 border-b border-slate-200">
+              <div class="text-sm">
+                <span class="font-bold text-slate-900">File Preview:</span>
+                <span id="file-preview-name" class="font-medium text-brand-600"></span>
+                <span id="file-preview-meta" class="text-slate-500 text-xs ml-1"></span>
+              </div>
+              <div id="file-preview-sheets" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div class="overflow-auto max-h-[320px] custom-scrollbar bg-white">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <tbody id="file-preview-body" class="divide-y divide-slate-100 text-slate-700"></tbody>
+              </table>
+            </div>
+            <p class="px-4 py-2 text-xs text-slate-500 bg-slate-50 border-t border-slate-200">Showing first 20 rows of your original file. Cleaned result is in the preview table below.</p>
           </div>
 
           <!-- Cleaning Rule Toggles -->
@@ -733,6 +756,25 @@
       </div>
     </section>
   </main>
+
+  <!-- Sign in / Create account modal -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 relative">
+      <button id="auth-close-btn" type="button" aria-label="Close" class="absolute top-3 right-3 p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      <h3 id="auth-title" class="text-lg font-bold text-slate-900">Sign in to SheetPilot</h3>
+      <p class="text-sm text-slate-500 mt-1">Free account. Your files still stay in your browser.</p>
+      <form id="auth-form" class="mt-5 space-y-3">
+        <input id="auth-email" type="email" required placeholder="you@company.com" autocomplete="email" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        <input id="auth-password" type="password" required minlength="6" placeholder="Password (at least 6 characters)" autocomplete="current-password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        <p id="auth-error" class="hidden text-xs font-medium text-red-600"></p>
+        <button id="auth-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition">Sign in</button>
+      </form>
+      <div class="mt-4 flex items-center justify-between text-xs font-medium">
+        <button id="auth-toggle-btn" type="button" class="text-brand-600 hover:text-brand-700">New here? Create account</button>
+        <button id="auth-forgot-btn" type="button" class="text-slate-500 hover:text-slate-800">Forgot password?</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Footer with Newsletter Signup -->
   <footer class="border-t border-slate-200 bg-slate-900 text-slate-300">
@@ -1405,30 +1447,73 @@
     const dropZone = document.getElementById('drop-zone');
     const uploadedName = document.getElementById('uploaded-file-name');
 
+    let uploadedWorkbook = null;
+    let uploadedFileName = '';
+
+    function escapeHtml(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    function renderFilePreview(name, rows) {
+      const box = document.getElementById('file-preview');
+      const body = document.getElementById('file-preview-body');
+      const cols = rows.reduce((m, r) => Math.max(m, r.length), 0);
+      document.getElementById('file-preview-name').textContent = name;
+      document.getElementById('file-preview-meta').textContent = rows.length + ' rows \u00d7 ' + cols + ' columns';
+      body.innerHTML = rows.slice(0, 20).map((r, i) =>
+        '<tr class="' + (i === 0 ? 'bg-indigo-50 font-semibold text-slate-900' : '') + '">' +
+        Array.from({ length: cols }, (_, c) => '<td class="px-3 py-2 whitespace-nowrap border-r border-slate-100 last:border-r-0">' + escapeHtml(r[c]) + '</td>').join('') +
+        '</tr>').join('');
+      box.classList.remove('hidden');
+    }
+    function loadSheetIntoCleaner(sheetName) {
+      const sheet = uploadedWorkbook.Sheets[sheetName];
+      const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+      renderFilePreview(uploadedFileName + ' \u2014 ' + sheetName, rows);
+      const input = document.getElementById('cleaner-input');
+      input.value = XLSX.utils.sheet_to_csv(sheet);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      document.querySelectorAll('.sheet-tab-btn').forEach(b => {
+        const active = b.dataset.sheet === sheetName;
+        b.className = 'sheet-tab-btn px-2.5 py-1 text-xs font-semibold rounded-lg border transition ' + (active ? 'bg-brand-600 text-white border-brand-600' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50');
+      });
+    }
+    function parseTextRows(text) {
+      const lines = text.split(/\r?\n/).filter(l => l.trim() !== '');
+      const delim = lines[0] && lines[0].includes('\t') ? '\t' : ',';
+      return lines.map(l => l.split(delim));
+    }
+
     async function handleUploadedFile(file) {
       if (!file) return;
       const name = file.name || 'file';
+      uploadedFileName = name;
       const ext = name.split('.').pop().toLowerCase();
       try {
-        let text = '';
         if (ext === 'xlsx' || ext === 'xls') {
           if (typeof XLSX === 'undefined') { showToast('Excel reader could not load. Please save as CSV and upload that.'); return; }
           const buf = await file.arrayBuffer();
-          const wb = XLSX.read(buf, { type: 'array' });
-          const sheet = wb.Sheets[wb.SheetNames[0]];
-          text = XLSX.utils.sheet_to_csv(sheet);
+          uploadedWorkbook = XLSX.read(buf, { type: 'array' });
+          const tabs = document.getElementById('file-preview-sheets');
+          tabs.innerHTML = uploadedWorkbook.SheetNames.map(n =>
+            '<button type="button" class="sheet-tab-btn" data-sheet="' + escapeHtml(n) + '">' + escapeHtml(n) + '</button>').join('');
+          tabs.querySelectorAll('.sheet-tab-btn').forEach(b => b.addEventListener('click', () => loadSheetIntoCleaner(b.dataset.sheet)));
+          loadSheetIntoCleaner(uploadedWorkbook.SheetNames[0]);
         } else if (['csv', 'tsv', 'txt'].includes(ext)) {
-          text = await file.text();
+          uploadedWorkbook = null;
+          document.getElementById('file-preview-sheets').innerHTML = '';
+          const text = await file.text();
+          if (!text.trim()) { showToast('That file looks empty.'); return; }
+          renderFilePreview(name, parseTextRows(text));
+          const input = document.getElementById('cleaner-input');
+          input.value = text;
+          input.dispatchEvent(new Event('input', { bubbles: true }));
         } else {
           showToast('Please upload a .csv, .tsv, .txt or .xlsx file.');
           return;
         }
-        if (!text.trim()) { showToast('That file looks empty.'); return; }
-        const input = document.getElementById('cleaner-input');
-        input.value = text;
-        input.dispatchEvent(new Event('input', { bubbles: true }));
         uploadedName.textContent = 'Loaded: ' + name + ' (processed locally in your browser)';
         showToast('File loaded: ' + name);
+        document.getElementById('file-preview').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       } catch (err) {
         showToast('Could not read that file. Try saving it as CSV and upload again.');
       }
@@ -1438,6 +1523,97 @@
     ['dragenter', 'dragover'].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.add('border-brand-500', 'bg-indigo-50'); }));
     ['dragleave', 'drop'].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.remove('border-brand-500', 'bg-indigo-50'); }));
     dropZone.addEventListener('drop', e => handleUploadedFile(e.dataTransfer.files[0]));
+
+    // ==========================================
+    // AUTH (Supabase) — paste project URL + anon public key below.
+    // The anon key is designed to be public in browser apps; never put the service_role key here.
+    // ==========================================
+    const SUPABASE_URL = 'https://vbymbpwyimzslfozwlkc.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_TAtt6hrBojY67iSiHlJFBg_NE18Hg9f';
+    const authConfigured = !SUPABASE_URL.includes('PASTE_') && !SUPABASE_ANON_KEY.includes('PASTE_');
+    const supabaseClient = (authConfigured && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    const authModal = document.getElementById('auth-modal');
+    const authForm = document.getElementById('auth-form');
+    const authTitle = document.getElementById('auth-title');
+    const authSubmit = document.getElementById('auth-submit-btn');
+    const authToggle = document.getElementById('auth-toggle-btn');
+    const authError = document.getElementById('auth-error');
+    const authOpenBtn = document.getElementById('auth-open-btn');
+    const authSignoutBtn = document.getElementById('auth-signout-btn');
+    const authUserChip = document.getElementById('auth-user-chip');
+    let authMode = 'signin';
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      authTitle.textContent = mode === 'signin' ? 'Sign in to SheetPilot' : 'Create your free account';
+      authSubmit.textContent = mode === 'signin' ? 'Sign in' : 'Create account';
+      authToggle.textContent = mode === 'signin' ? 'New here? Create account' : 'Already have an account? Sign in';
+      authError.classList.add('hidden');
+    }
+    function openAuth() {
+      if (!supabaseClient) { showToast('Sign-in is being set up. Please check back shortly.'); return; }
+      authModal.classList.remove('hidden');
+      document.getElementById('auth-email').focus();
+    }
+    function closeAuth() { authModal.classList.add('hidden'); }
+    function renderAuthUser(user) {
+      if (user) {
+        authUserChip.textContent = user.email;
+        authUserChip.classList.remove('hidden');
+        authOpenBtn.classList.add('hidden');
+        authSignoutBtn.classList.remove('hidden');
+      } else {
+        authUserChip.classList.add('hidden');
+        authOpenBtn.classList.remove('hidden');
+        authSignoutBtn.classList.add('hidden');
+      }
+    }
+    authOpenBtn.addEventListener('click', openAuth);
+    document.getElementById('auth-close-btn').addEventListener('click', closeAuth);
+    authModal.addEventListener('click', e => { if (e.target === authModal) closeAuth(); });
+    authToggle.addEventListener('click', () => setAuthMode(authMode === 'signin' ? 'signup' : 'signin'));
+    authSignoutBtn.addEventListener('click', async () => {
+      if (!supabaseClient) return;
+      await supabaseClient.auth.signOut();
+      renderAuthUser(null);
+      showToast('Signed out.');
+    });
+    document.getElementById('auth-forgot-btn').addEventListener('click', async () => {
+      if (!supabaseClient) return;
+      const email = document.getElementById('auth-email').value.trim();
+      if (!email) { authError.textContent = 'Type your email above first, then tap Forgot password.'; authError.classList.remove('hidden'); return; }
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: 'https://humnanoor313-web.github.io/sheetpilot/' });
+      if (error) { authError.textContent = error.message; authError.classList.remove('hidden'); }
+      else showToast('Password reset email sent. Check your inbox.');
+    });
+    authForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!supabaseClient) return;
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      authSubmit.disabled = true;
+      authError.classList.add('hidden');
+      try {
+        if (authMode === 'signup') {
+          const { data, error } = await supabaseClient.auth.signUp({ email, password, options: { emailRedirectTo: 'https://humnanoor313-web.github.io/sheetpilot/' } });
+          if (error) throw error;
+          if (data.session) { renderAuthUser(data.user); closeAuth(); showToast('Account created. Welcome to SheetPilot!'); }
+          else { closeAuth(); showToast('Check your email to confirm your account, then sign in.'); }
+        } else {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          renderAuthUser(data.user); closeAuth(); showToast('Welcome back!');
+        }
+      } catch (err) {
+        authError.textContent = err.message || 'Something went wrong. Please try again.';
+        authError.classList.remove('hidden');
+      } finally { authSubmit.disabled = false; }
+    });
+    if (supabaseClient) {
+      supabaseClient.auth.getSession().then(({ data }) => renderAuthUser(data.session ? data.session.user : null));
+      supabaseClient.auth.onAuthStateChange((_event, session) => renderAuthUser(session ? session.user : null));
+    }
   </script>
 </body>
 </html>
